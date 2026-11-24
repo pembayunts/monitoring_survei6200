@@ -8,10 +8,11 @@ import { loadRef } from '/shared/js/refs.js';
 import { escapeHtml, formatAngka } from '/shared/js/helpers.js';
 import { options, kabOptions, filterBar, table, field, input, select, textarea, readValues, rowActions, onRowAction } from '/shared/js/forms.js';
 import { openModal, toast, confirmDialog } from '/shared/js/ui.js';
-import { exportTableToExcel } from '/shared/js/export.js';
+import { exportRowsToExcel } from '/shared/js/export.js';
+import { paginate, renderPager } from '/shared/js/pager.js';
 
 let ref = null;
-let state = { tahun: '', kode: '', status: '', rows: [], kpi: null };
+let state = { tahun: '', kode: '', status: '', rows: [], kpi: null, page: 1, pageSize: 10 };
 
 export async function init(ctx) {
   ref = await loadRef('sksppi');
@@ -34,15 +35,22 @@ export async function init(ctx) {
     <div class="card" style="margin-top:14px">
       <div class="card-title">Daftar Anomali</div>
       <div id="an-table"></div>
+      <div id="an-pager" class="pager"></div>
     </div>`;
 
-  ctx.content.querySelector('#an-tahun').addEventListener('change', (e) => { state.tahun = e.target.value; load(ctx); });
-  ctx.content.querySelector('#an-kab').addEventListener('change', (e) => { state.kode = e.target.value; load(ctx); });
-  ctx.content.querySelector('#an-status').addEventListener('change', (e) => { state.status = e.target.value; render(ctx); });
+  // Mengganti filter kembali ke halaman 1
+  ctx.content.querySelector('#an-tahun').addEventListener('change', (e) => { state.tahun = e.target.value; state.page = 1; load(ctx); });
+  ctx.content.querySelector('#an-kab').addEventListener('change', (e) => { state.kode = e.target.value; state.page = 1; load(ctx); });
+  ctx.content.querySelector('#an-status').addEventListener('change', (e) => { state.status = e.target.value; state.page = 1; render(ctx); });
   ctx.content.querySelector('#an-refresh').addEventListener('click', () => load(ctx));
   ctx.content.querySelector('#an-add').addEventListener('click', () => openForm(ctx, null));
   ctx.content.querySelector('#an-xls').addEventListener('click', () => {
-    exportTableToExcel(ctx.content.querySelector('#an-data-table'), `Anomali_SKSPPI_${state.tahun}`).catch((e) => toast(e.message, 'error'));
+    // Excel berisi seluruh data yang difilter, bukan hanya halaman yang tampil
+    const data = (state.status ? state.rows.filter((r) => r.status_tl === state.status) : state.rows).map((r) => ({
+      No: r.no, 'Kab/Kota': r.nama_kab, 'Nama Perusahaan': r.nama_perusahaan, 'Kategori KBLI': r.kategori || '',
+      Materi: r.materi, 'Hasil Pengecekan': r.hasil_pengecekan, Status: r.status_tl,
+    }));
+    exportRowsToExcel(data, `Anomali_SKSPPI_${state.tahun}`, 'Anomali').catch((e) => toast(e.message, 'error'));
   });
   onRowAction(ctx.content.querySelector('#an-table'), {
     tl: (id) => openStatus(ctx, state.rows.find((r) => r.id === String(id))),
@@ -90,7 +98,9 @@ function render(ctx) {
   }).join('') + '<div class="form-hint">■ merah = belum selesai · ■ hijau = selesai</div>';
 
   const list = state.status ? state.rows.filter((r) => r.status_tl === state.status) : state.rows;
-  const rows = list.map((r) => `<tr>
+  const pg = paginate(list, state.page, state.pageSize);
+  state.page = pg.page;
+  const rows = pg.rows.map((r) => `<tr>
     <td class="num">${r.no}</td><td>${escapeHtml(r.nama_kab)}</td><td>${escapeHtml(r.nama_perusahaan)}</td>
     <td>${escapeHtml(r.kategori || '—')}</td><td>${escapeHtml(r.materi)}</td><td>${escapeHtml(r.hasil_pengecekan)}</td>
     <td><span class="badge ${r.status_tl === 'Selesai' ? 'badge-success' : 'badge-danger'}">${r.status_tl === 'Selesai' ? 'Selesai' : 'Belum'}</span></td>
@@ -102,6 +112,10 @@ function render(ctx) {
     { label: 'No' }, { label: 'Kab/Kota' }, { label: 'Nama Perusahaan' }, { label: 'Kategori KBLI' }, { label: 'Materi' },
     { label: 'Hasil Pengecekan' }, { label: 'Status' }, { label: 'Aksi', align: 'center' },
   ], rows, { id: 'an-data-table', empty: 'Tidak ada data anomali.' });
+  renderPager(ctx.content.querySelector('#an-pager'), {
+    total: pg.total, page: pg.page, pages: pg.pages, size: state.pageSize,
+    onChange: ({ page, size }) => { state.page = page; state.pageSize = size; render(ctx); },
+  });
 }
 
 function formAnomali(r) {
