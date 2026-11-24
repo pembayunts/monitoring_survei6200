@@ -1,0 +1,225 @@
+/* ============================================================
+   shared/css/loader.css
+   Animasi "On The Way to Dashboard" (Revisi #17).
+   Satu siklus = 4,4 detik. Semua elemen memakai siklus yang sama
+   sehingga gerakannya sinkron. Langkah kaki dibuat oleh loader.js.
+   ============================================================ */
+
+.page-loader {
+  --ld-accent: #3B82F6;
+  --ld-accent-2: #8B5CF6;
+  --ld-shirt: #2563EB;
+  --ld-shirt-2: #1E4FD1;
+  --ld-collar: #E0E7FF;
+  --ld-pants: #1E293B;
+  --ld-shoe: #0F172A;
+  --ld-skin: #F6CFA9;
+  --ld-hair: #3B2F2F;
+  --ld-ink: #1E293B;
+  --ld-blush: #F472B6;
+  --ld-doc: #FFFFFF;
+  --ld-frame: #E2E8F0;
+  --ld-frame-2: #CBD5E1;
+  --ld-screen-a: #FFFFFF;
+  --ld-screen-b: #EEF2FF;
+  --ld-ground: rgba(15, 23, 42, 0.10);
+  --ld-cycle: 4.4s;
+
+  position: fixed; inset: 0; z-index: 9999;
+  display: flex; align-items: center; justify-content: center;
+  padding: 24px;
+  background: var(--page-bg);
+  background-attachment: fixed;
+  overflow: hidden;
+  transition: opacity 0.38s ease;
+}
+[data-theme="dark"] .page-loader {
+  --ld-accent: #60A5FA;
+  --ld-accent-2: #A78BFA;
+  --ld-shirt: #3B82F6;
+  --ld-shirt-2: #2563EB;
+  --ld-collar: #1E3A8A;
+  --ld-pants: #334155;
+  --ld-shoe: #0B1322;
+  --ld-hair: #2B2140;
+  --ld-ink: #E5E7EB;
+  --ld-doc: #1C2638;
+  --ld-frame: #243049;
+  --ld-frame-2: #33415C;
+  --ld-screen-a: #1C2638;
+  --ld-screen-b: #14203A;
+  --ld-ground: rgba(255, 255, 255, 0.08);
+}
+.page-loader.is-leaving { opacity: 0; pointer-events: none; }
+
+.ld-stage { width: min(460px, 92vw); text-align: center; }
+.ld-art { display: block; width: 100%; height: auto; max-height: 52vh; overflow: visible; }
+
+.ld-title {
+  margin-top: 6px;
+  font-size: clamp(15px, 2.2vw, 18px);
+  font-weight: 800;
+  color: var(--text);
+}
+.ld-sub {
+  margin-top: 6px;
+  font-size: 13px;
+  color: var(--text-2);
+}
+
+/* Tiga titik loading: naik-turun bergantian (indeterminate, tanpa persentase) */
+.ld-dots { display: flex; justify-content: center; gap: 8px; margin-top: 14px; height: 14px; }
+.ld-dots span {
+  width: 8px; height: 8px; border-radius: 50%;
+  background: var(--ld-accent);
+  animation: ld-bounce 1.2s ease-in-out infinite;
+}
+.ld-dots span:nth-child(2) { animation-delay: 0.2s; }
+.ld-dots span:nth-child(3) { animation-delay: 0.4s; }
+@keyframes ld-bounce {
+  0%, 80%, 100% { transform: translateY(0); opacity: 0.35; }
+  40% { transform: translateY(-6px); opacity: 1; }
+}
+
+/* ---------- Karakter berjalan dari kiri ke tujuan ---------- */
+.ld-walker {
+  animation: ld-walk var(--ld-cycle) ease-in-out infinite;
+}
+@keyframes ld-walk {
+  0% { transform: translateX(-190px); opacity: 0; }
+  10% { opacity: 1; }
+  55% { transform: translateX(0); opacity: 1; }
+  88% { transform: translateX(0); opacity: 1; }
+  96%, 100% { transform: translateX(0); opacity: 0; }
+}
+.ld-legb { animation: ld-leg-b var(--ld-cycle) ease-in-out infinite; }
+.ld-lega { animation: ld-leg-a var(--ld-cycle) ease-in-out infinite; }
+.ld-body { animation: ld-body var(--ld-cycle) ease-in-out infinite; }
+.ld-head { animation: ld-head var(--ld-cycle) ease-in-out infinite; }
+.ld-arma { animation: ld-arm var(--ld-cycle) ease-in-out infinite; }
+
+/* Clipboard bergoyang saat berjalan; lengan diangkat saat sampai */
+.ld-armf { animation: ld-armf var(--ld-cycle) ease-in-out infinite; }
+@keyframes ld-armf {
+  0%, 52% { transform: rotate(0deg); }
+  62%, 78% { transform: rotate(-38deg); }
+  90%, 100% { transform: rotate(0deg); }
+}
+.ld-clip { animation: ld-clip var(--ld-cycle) ease-in-out infinite; }
+@keyframes ld-clip {
+  0% { transform: rotate(0deg); }
+  14% { transform: rotate(3deg); }
+  28% { transform: rotate(-3deg); }
+  42% { transform: rotate(2deg); }
+  55%, 100% { transform: rotate(0deg); }
+  70% { transform: rotate(-4deg); }
+  84% { transform: rotate(2deg); }
+}
+
+/* Bayangan lantai mengikuti karakter */
+.ld-ground { fill: var(--ld-ground); }
+
+/* ---------- Monitor dashboard menyala ---------- */
+.ld-monitor { transform-box: fill-box; }
+.ld-screen { animation: ld-screen-on var(--ld-cycle) ease-in-out infinite; }
+@keyframes ld-screen-on {
+  0%, 36% { opacity: 0.3; }
+  50%, 88% { opacity: 1; }
+  96%, 100% { opacity: 0.3; }
+}
+.ld-glow { animation: ld-glow var(--ld-cycle) ease-in-out infinite; }
+@keyframes ld-glow {
+  0%, 36% { opacity: 0.2; }
+  52% { opacity: 0.9; }
+  70% { opacity: 0.55; }
+  88% { opacity: 0.8; }
+  96%, 100% { opacity: 0.2; }
+}
+
+/* Kartu statistik muncul satu per satu */
+.ld-card { opacity: 0; }
+.ld-card-1 { animation: ld-card-1 var(--ld-cycle) ease-out infinite; }
+.ld-card-2 { animation: ld-card-2 var(--ld-cycle) ease-out infinite; }
+.ld-card-3 { animation: ld-card-3 var(--ld-cycle) ease-out infinite; }
+@keyframes ld-card-1 {
+  0%, 52% { opacity: 0; transform: translateY(6px); }
+  60%, 90% { opacity: 1; transform: translateY(0); }
+  96%, 100% { opacity: 0; transform: translateY(6px); }
+}
+@keyframes ld-card-2 {
+  0%, 56% { opacity: 0; transform: translateY(6px); }
+  64%, 90% { opacity: 1; transform: translateY(0); }
+  96%, 100% { opacity: 0; transform: translateY(6px); }
+}
+@keyframes ld-card-3 {
+  0%, 60% { opacity: 0; transform: translateY(6px); }
+  68%, 90% { opacity: 1; transform: translateY(0); }
+  96%, 100% { opacity: 0; transform: translateY(6px); }
+}
+
+/* Grafik batang tumbuh dari bawah */
+.ld-bar { transform-box: fill-box; transform-origin: 50% 100%; transform: scaleY(0); }
+.ld-bar-1 { animation: ld-bar-1 var(--ld-cycle) ease-out infinite; }
+.ld-bar-2 { animation: ld-bar-2 var(--ld-cycle) ease-out infinite; }
+.ld-bar-3 { animation: ld-bar-3 var(--ld-cycle) ease-out infinite; }
+.ld-bar-4 { animation: ld-bar-4 var(--ld-cycle) ease-out infinite; }
+@keyframes ld-bar-1 { 0%, 56% { transform: scaleY(0); } 70%, 90% { transform: scaleY(1); } 96%, 100% { transform: scaleY(0); } }
+@keyframes ld-bar-2 { 0%, 58% { transform: scaleY(0); } 72%, 90% { transform: scaleY(1); } 96%, 100% { transform: scaleY(0); } }
+@keyframes ld-bar-3 { 0%, 60% { transform: scaleY(0); } 74%, 90% { transform: scaleY(1); } 96%, 100% { transform: scaleY(0); } }
+@keyframes ld-bar-4 { 0%, 62% { transform: scaleY(0); } 76%, 90% { transform: scaleY(1); } 96%, 100% { transform: scaleY(0); } }
+
+/* Grafik garis bergerak mengikuti pertumbuhan */
+.ld-line {
+  stroke-dasharray: 60;
+  animation: ld-line var(--ld-cycle) ease-in-out infinite;
+}
+@keyframes ld-line {
+  0%, 60% { stroke-dashoffset: 60; }
+  80%, 92% { stroke-dashoffset: 0; }
+  97%, 100% { stroke-dashoffset: 60; }
+}
+
+/* ---------- Elemen melayang: ikon, dokumen, kilauan ---------- */
+.ld-float { opacity: 0; animation: ld-float var(--ld-cycle) ease-in-out infinite; }
+.ld-float-1 { animation-delay: 0s; }
+.ld-float-2 { animation-delay: -1.5s; }
+.ld-float-3 { animation-delay: -2.8s; }
+@keyframes ld-float {
+  0% { opacity: 0; transform: translate(0, 0) rotate(0deg); }
+  25% { opacity: 0.95; }
+  60% { opacity: 0.9; transform: translate(0, -22px) rotate(12deg); }
+  85%, 100% { opacity: 0; transform: translate(0, -40px) rotate(-6deg); }
+}
+
+.ld-spark { transform-box: fill-box; transform-origin: center; opacity: 0; animation: ld-spark var(--ld-cycle) ease-in-out infinite; }
+.ld-spark-1 { animation-delay: -0.6s; }
+.ld-spark-2 { animation-delay: -2.0s; }
+.ld-spark-3 { animation-delay: -3.2s; }
+@keyframes ld-spark {
+  0%, 100% { opacity: 0; transform: scale(0.4) rotate(0deg); }
+  20% { opacity: 1; transform: scale(1) rotate(45deg); }
+  40% { opacity: 0; transform: scale(0.4) rotate(90deg); }
+}
+
+.ld-dot { opacity: 0; animation: ld-dust var(--ld-cycle) ease-in-out infinite; }
+.ld-dot-2 { animation-delay: -0.4s; }
+.ld-dot-3 { animation-delay: -0.8s; }
+@keyframes ld-dust {
+  0%, 10% { opacity: 0; }
+  30% { opacity: 0.5; }
+  55% { opacity: 0; }
+  100% { opacity: 0; }
+}
+
+/* ---------- Mode gerak minimal (prefers-reduced-motion) ---------- */
+.page-loader.is-reduced .ld-walker,
+.page-loader.is-reduced .ld-float,
+.page-loader.is-reduced .ld-spark,
+.page-loader.is-reduced .ld-dot { animation: none; }
+.page-loader.is-reduced .ld-walker { transform: none; opacity: 1; }
+.page-loader.is-reduced .ld-card { opacity: 1; }
+.page-loader.is-reduced .ld-bar { transform: scaleY(0.8); }
+.page-loader.is-reduced .ld-line { stroke-dashoffset: 0; }
+.page-loader.is-reduced .ld-screen { animation: ld-soft 3.2s ease-in-out infinite; }
+.page-loader.is-reduced .ld-dots span { animation-duration: 2s; }
+@keyframes ld-soft { 0%, 100% { opacity: 0.85; } 50% { opacity: 1; } }

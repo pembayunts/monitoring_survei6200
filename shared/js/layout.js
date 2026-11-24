@@ -15,6 +15,7 @@ import { escapeHtml } from './helpers.js';
 import { icon } from './icons.js';
 import { SHARED_BRAND } from './brand.js';
 import { themeToggleHtml, wireThemeToggles } from './theme.js';
+import { resumeLoaderIfPending, hideLoader } from './loader.js';
 
 const body = document.body;
 const dashKey = body.dataset.dashboard;
@@ -110,6 +111,7 @@ function renderShell(dash, activeKey) {
 
 async function boot() {
   if (!dashKey || !pageKey) return; // halaman landing punya skripnya sendiri
+  resumeLoaderIfPending(); // animasi perpindahan (Revisi #17) bila datang dari halaman lain
 
   const dashModule = await import(`/${dashKey}/js/navigation.js`);
   const dash = dashModule.DASHBOARD;
@@ -120,8 +122,10 @@ async function boot() {
   try {
     const pageModule = await import(`/${dashKey}/js/${pageKey}.js`);
     await pageModule.init({ dashboard: dashKey, page: pageKey, content, dash });
+    hideLoader();
   } catch (err) {
     console.error(err);
+    hideLoader(true);
     content.innerHTML = `<div class="alert alert-danger">Halaman tidak dapat dimuat: ${escapeHtml(err.message)}</div>`;
   }
 }
