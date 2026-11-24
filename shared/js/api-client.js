@@ -8,6 +8,10 @@
 //   await api('/api/sklnpt/sampel', { method: 'POST', body: {...} });
 // ============================================================
 
+// Jumlah kegagalan koneksi (fetch gagal atau server 502/503/504). Dipakai layar loading (Revisi #17).
+export const netStats = { failures: 0 };
+export const isConnectionError = (err) => !!(err && (err.kind === 'network' || err.kind === 'server'));
+
 // Panggil API. Melempar Error berisi pesan yang bisa ditampilkan ke pengguna.
 export async function api(path, { method = 'GET', body, query } = {}) {
   const url = new URL(path, window.location.origin);
@@ -26,7 +30,16 @@ export async function api(path, { method = 'GET', body, query } = {}) {
   try {
     res = await fetch(url, init);
   } catch {
-    throw new Error('Tidak dapat terhubung ke server. Periksa koneksi internet Anda.');
+    netStats.failures += 1;
+    const e = new Error('Tidak dapat terhubung ke server. Periksa koneksi internet Anda.');
+    e.kind = 'network';
+    throw e;
+  }
+  if ([502, 503, 504].includes(res.status)) {
+    netStats.failures += 1;
+    const e = new Error('Server sedang tidak dapat dijangkau.');
+    e.kind = 'server';
+    throw e;
   }
 
   let data = null;

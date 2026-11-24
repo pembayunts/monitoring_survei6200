@@ -7,6 +7,8 @@
 // Ilustrasi berupa SVG; gerakan dengan CSS (loader.css) dan keyframe langkah dari JS.
 // ============================================================
 
+import { netStats, isConnectionError } from './api-client.js';
+
 const PENDING_KEY = 'loader.pending';
 const CYCLE = 4.4; // detik per siklus animasi
 const MAX_WAIT_MS = 25000;
@@ -150,13 +152,162 @@ const ART = `
   <circle cx="68" cy="206" r="2" fill="var(--ld-accent)" class="ld-dot ld-dot-3"/>
 </svg>`;
 
-let overlay = null;
-let shownAt = 0;
-let fallbackTimer = null;
-
 // Atribut warna berbasis variabel CSS dipindah ke style agar tema (light/dark) berlaku di semua browser.
 function themeArt(svg) {
   return svg.replace(/\s(fill|stroke|stop-color)="var\((--[\w-]+)\)"/g, (m, prop, v) => ` style="${prop}: var(${v})"`);
+}
+
+// ---------- Ilustrasi kondisi jaringan bermasalah: "Oops! Connection Problem" ----------
+const PROBLEM_ART = `
+<svg class="ld-art ld-art-problem" viewBox="0 0 420 240" role="img" aria-label="Karakter kesal di depan laptop yang sinyal Wi-Fi-nya lemah">
+  <ellipse cx="210" cy="206" rx="180" ry="7" style="fill: var(--ld-ground)"/>
+  <g class="ld-pq-cloud ld-pq-cloud-1"><ellipse cx="70" cy="62" rx="26" ry="12" style="fill: var(--ld-cloud)"/><ellipse cx="58" cy="58" rx="12" ry="10" style="fill: var(--ld-cloud)"/><ellipse cx="82" cy="56" rx="14" ry="11" style="fill: var(--ld-cloud)"/></g>
+  <g class="ld-pq-cloud ld-pq-cloud-2"><ellipse cx="350" cy="50" rx="20" ry="9" style="fill: var(--ld-cloud)"/><ellipse cx="338" cy="46" rx="10" ry="8" style="fill: var(--ld-cloud)"/><ellipse cx="362" cy="45" rx="11" ry="9" style="fill: var(--ld-cloud)"/></g>
+  <path class="ld-pq-cut" d="M46 92 L96 36" style="stroke: var(--ld-danger)" stroke-width="2.4" stroke-linecap="round"/>
+  <rect x="48" y="174" width="324" height="10" rx="5" style="fill: var(--ld-desk)"/>
+  <rect x="62" y="184" width="8" height="22" rx="3" style="fill: var(--ld-desk-2)"/>
+  <rect x="350" y="184" width="8" height="22" rx="3" style="fill: var(--ld-desk-2)"/>
+  <rect x="228" y="158" width="100" height="16" rx="4" style="fill: var(--ld-laptop-base)"/>
+  <rect x="236" y="98" width="84" height="60" rx="6" style="fill: var(--ld-laptop)"/>
+  <rect x="242" y="104" width="72" height="48" rx="3" style="fill: var(--ld-screen-a)"/>
+  <g class="ld-pq-wifi">
+    <path d="M262 136 q14-12 28 0" fill="none" stroke-width="2.6" stroke-linecap="round" style="stroke: var(--ld-danger)"/>
+    <path d="M267 130 q9-8 18 0" fill="none" stroke-width="2.6" stroke-linecap="round" style="stroke: var(--ld-danger)"/>
+    <circle cx="276" cy="140" r="2.6" style="fill: var(--ld-danger)"/>
+    <path d="M266 124 L286 144 M286 124 L266 144" stroke-width="2" stroke-linecap="round" style="stroke: var(--ld-ink)"/>
+  </g>
+  <g class="ld-pq-sig">
+    <rect class="ld-pq-bar ld-pq-bar-1" x="326" y="132" width="5" height="10" rx="1.5" style="fill: var(--ld-accent)"/>
+    <rect class="ld-pq-bar ld-pq-bar-2" x="334" y="126" width="5" height="16" rx="1.5" style="fill: var(--ld-accent)"/>
+    <rect class="ld-pq-bar ld-pq-bar-3" x="342" y="120" width="5" height="22" rx="1.5" style="fill: var(--ld-accent)"/>
+  </g>
+  <g class="ld-pq-alert">
+    <circle cx="180" cy="66" r="13" style="fill: var(--ld-danger)"/>
+    <rect x="178.5" y="57" width="3" height="11" rx="1.5" style="fill: var(--ld-white)"/>
+    <circle cx="178.5" cy="73.5" r="1.9" style="fill: var(--ld-white)"/>
+  </g>
+  <g class="ld-pq-char">
+    <rect x="112" y="134" width="46" height="46" rx="13" style="fill: var(--ld-shirt)"/>
+    <rect x="98" y="166" width="66" height="8" rx="4" style="fill: var(--ld-pants)"/>
+    <rect x="150" y="170" width="18" height="30" rx="6" style="fill: var(--ld-pants)"/>
+    <rect x="160" y="192" width="30" height="8" rx="4" style="fill: var(--ld-shoe)"/>
+    <g class="ld-pq-tap" style="transform-origin: 160px 150px">
+      <rect x="152" y="144" width="30" height="9" rx="4.5" style="fill: var(--ld-shirt-2)"/>
+      <circle cx="184" cy="156" r="6" style="fill: var(--ld-skin)"/>
+    </g>
+    <g class="ld-pq-raise" style="transform-origin: 124px 146px">
+      <rect x="110" y="140" width="9" height="30" rx="4.5" style="fill: var(--ld-shirt-2)"/>
+      <circle cx="115" cy="170" r="6" style="fill: var(--ld-skin)"/>
+    </g>
+    <g class="ld-pq-head" style="transform-origin: 130px 118px">
+      <circle cx="130" cy="116" r="18" style="fill: var(--ld-skin)"/>
+      <path d="M112 116 q-2-22 18-22 q20 0 18 20 q-8-8-18-6 q-10 1-18 8z" style="fill: var(--ld-hair)"/>
+      <path class="ld-pq-brow" d="M120 108 l8 3" stroke-width="2" stroke-linecap="round" style="stroke: var(--ld-ink)"/>
+      <path d="M140 108 l-8 3" stroke-width="2" stroke-linecap="round" style="stroke: var(--ld-ink)"/>
+      <circle class="ld-pq-eye" cx="124" cy="118" r="2.2" style="fill: var(--ld-ink)"/>
+      <circle class="ld-pq-eye" cx="137" cy="118" r="2.2" style="fill: var(--ld-ink)"/>
+      <path class="ld-pq-mouth" d="M123 130 q7 -5 14 0" fill="none" stroke-width="2" stroke-linecap="round" style="stroke: var(--ld-ink)"/>
+      <path class="ld-pq-sweat" d="M150 110 q3 6 0 9 q-3-3 0-9z" style="fill: var(--ld-accent)"/>
+    </g>
+  </g>
+  <circle class="ld-pq-dot ld-pq-dot-1" cx="300" cy="78" r="3" style="fill: var(--ld-accent)"/>
+  <circle class="ld-pq-dot ld-pq-dot-2" cx="312" cy="78" r="3" style="fill: var(--ld-accent)"/>
+  <circle class="ld-pq-dot ld-pq-dot-3" cx="324" cy="78" r="3" style="fill: var(--ld-accent)"/>
+</svg>`;
+
+// Status koneksi: teks hanya sesuai hasil deteksi aktual
+const STATUS_TEXT = {
+  checking: 'Mendeteksi koneksi...',
+  slow: 'Koneksi lambat...',
+  offline: 'Koneksi terputus...',
+  server: 'Server tidak dapat dijangkau...',
+  restoring: 'Koneksi kembali, menyiapkan dashboard...',
+};
+const PROBLEM_MSG = {
+  slow: { title: 'Waduh, koneksi internet kamu sedang lambat...', sub: 'Dashboard sedang kesulitan dimuat. Mohon periksa koneksi internet kamu sebentar, ya.' },
+  offline: { title: 'Oops! Koneksi internet terputus.', sub: 'Kami sedang menunggu koneksi kembali agar kamu bisa masuk ke dashboard.' },
+  server: { title: 'Oops! Server aplikasi sedang tidak dapat dijangkau.', sub: 'Koneksi kamu tampaknya baik, tetapi server belum merespons. Kami akan mencoba lagi secara otomatis.' },
+};
+const SLOW_MS = 2500;
+const DOWN_MS = 8000;
+const CHECK_EVERY_MS = 4000;
+
+let overlay = null;
+let shownAt = 0;
+let monitorTimer = null;
+let currentTarget = null;
+let currentState = 'checking';
+let normalTitle = '';
+
+const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
+
+// Pemeriksaan koneksi nyata ke server (endpoint ringan /api/ping) dengan batas waktu.
+// Hasil: 'ok' | 'slow' | 'offline' | 'server'.
+async function probe() {
+  if (navigator.onLine === false) return 'offline';
+  const ctrl = new AbortController();
+  const t0 = performance.now();
+  const timer = setTimeout(() => ctrl.abort(), DOWN_MS);
+  try {
+    const r = await fetch(`/api/ping?t=${Date.now()}`, { cache: 'no-store', signal: ctrl.signal });
+    clearTimeout(timer);
+    if (!r.ok) return 'server';
+    return performance.now() - t0 > SLOW_MS ? 'slow' : 'ok';
+  } catch {
+    clearTimeout(timer);
+    if (navigator.onLine === false) return 'offline';
+    // Perangkat mengaku online tetapi server tidak merespons: masalah pada server
+    return ctrl.signal.aborted ? 'server' : 'offline';
+  }
+}
+
+// Tampilan sesuai kondisi. Ilustrasi jaringan bermasalah hanya untuk slow/offline/server.
+function setState(next) {
+  currentState = next;
+  if (!overlay) return;
+  const problem = next === 'slow' || next === 'offline' || next === 'server';
+  overlay.classList.toggle('is-problem', problem);
+  const title = overlay.querySelector('.ld-title');
+  const sub = overlay.querySelector('.ld-sub');
+  if (problem) {
+    title.textContent = PROBLEM_MSG[next].title;
+    sub.textContent = PROBLEM_MSG[next].sub;
+  } else {
+    title.textContent = normalTitle;
+    sub.textContent = 'Sedang menyiapkan data dan visualisasi. Mohon tunggu sebentar.';
+  }
+  const status = overlay.querySelector('.ld-status');
+  const text = STATUS_TEXT[next] || '';
+  status.textContent = text;
+  status.dataset.state = next;
+  status.hidden = !text;
+}
+
+function startMonitor() {
+  stopMonitor();
+  const tick = async () => {
+    if (!overlay) return stopMonitor();
+    const r = await probe();
+    if (!overlay) return stopMonitor();
+    if (r === 'ok') {
+      if (currentState === 'slow' || currentState === 'offline' || currentState === 'server') {
+        setState('restoring');
+        await sleep(1200);
+        if (overlay) setState('ok');
+      } else if (currentState !== 'ok') {
+        setState('ok');
+      }
+    } else if (r !== currentState) {
+      setState(r);
+    }
+  };
+  tick();
+  monitorTimer = setInterval(tick, CHECK_EVERY_MS);
+}
+
+function stopMonitor() {
+  clearInterval(monitorTimer);
+  monitorTimer = null;
 }
 
 function buildOverlay(title, sub) {
@@ -168,40 +319,73 @@ function buildOverlay(title, sub) {
   el.innerHTML = `
     <div class="ld-stage">
       ${themeArt(ART)}
+      ${themeArt(PROBLEM_ART)}
       <div class="ld-title">${title}</div>
       <div class="ld-sub">${sub}</div>
+      <div class="ld-status" hidden></div>
       <div class="ld-dots" aria-hidden="true"><span></span><span></span><span></span></div>
     </div>`;
   return el;
 }
 
-// Tampilkan overlay untuk tujuan dashboard. Dipanggil saat klik link atau saat halaman tujuan dibuka.
+// Tampilkan overlay untuk tujuan dashboard (klik link, halaman tujuan dibuka, atau pemuatan gagal karena koneksi).
 export function showLoader(target) {
+  currentTarget = target || currentTarget;
   if (overlay) return;
   if (!reduced()) injectWalkKeyframes();
-  overlay = buildOverlay(target.title, 'Sedang menyiapkan data dan visualisasi. Mohon tunggu sebentar.');
+  normalTitle = currentTarget ? currentTarget.title : 'Menyiapkan dashboard...';
+  overlay = buildOverlay(normalTitle, 'Sedang menyiapkan data dan visualisasi. Mohon tunggu sebentar.');
   document.body.appendChild(overlay);
-  document.documentElement.classList.add('loader-open'); // kunci scroll halaman di belakang
+  document.documentElement.classList.add('loader-open');
   shownAt = Date.now();
   window.__loaderActive = true;
-  clearTimeout(fallbackTimer);
-  // Pengaman: jika navigasi gagal, overlay tetap ditutup setelah batas waktu
-  fallbackTimer = setTimeout(() => { hideLoader(true); }, MAX_WAIT_MS);
+  currentState = 'checking';
+  setState('checking');
+  startMonitor();
 }
 
-// Tutup overlay dengan fade-out singkat. failed = true bila navigasi tidak berhasil.
+// Tutup overlay dengan fade-out singkat.
 export function hideLoader(failed = false) {
-  clearTimeout(fallbackTimer);
+  stopMonitor();
   try { sessionStorage.removeItem(PENDING_KEY); } catch { /* abaikan */ }
   window.__loaderActive = false;
   if (!overlay) { document.documentElement.classList.remove('loader-boot'); return; }
   const el = overlay;
   overlay = null;
-  const wait = Math.max(0, 900 - (Date.now() - shownAt)); // tampil minimal sebentar agar tidak berkedip
+  const wait = failed ? 0 : Math.max(0, 900 - (Date.now() - shownAt));
   setTimeout(() => {
     el.classList.add('is-leaving');
     setTimeout(() => { el.remove(); document.documentElement.classList.remove('loader-open', 'loader-boot'); }, 380);
-  }, failed ? 0 : wait);
+  }, wait);
+}
+
+// Jalankan pemuatan halaman tujuan. Bila koneksi bermasalah (termasuk kegagalan yang ditangani
+// di dalam halaman), animasi jaringan tampil dan pemuatan diulang otomatis setelah pulih.
+// Hanya untuk pemuatan data (GET); penyimpanan tidak diulang.
+export async function runWithRecovery(fn, target) {
+  let retries = 0;
+  for (;;) {
+    const before = netStats.failures;
+    try {
+      const out = await fn();
+      if (netStats.failures === before) return out;
+      throw Object.assign(new Error('Koneksi bermasalah saat memuat data.'), { kind: 'network' });
+    } catch (err) {
+      if (!isConnectionError(err)) throw err;
+      retries += 1;
+      showLoader(target);
+      for (;;) {
+        const r = await probe();
+        if (r === 'ok' || r === 'slow') break;
+        if (currentState !== r) setState(r);
+        await sleep(Math.min(CHECK_EVERY_MS, 2000 + retries * 500));
+      }
+      setState('restoring');
+      await sleep(1000);
+      setState('checking');
+      if (retries > 20) throw err;
+    }
+  }
 }
 
 // Dipanggil saat halaman tujuan dibuka: jika ada permintaan pindah, tampilkan lagi overlay.
@@ -211,12 +395,10 @@ export function resumeLoaderIfPending() {
   if (!pending) return;
   const target = TARGETS[pending];
   if (!target) return;
-  // Hanya jika kita memang berada di dashboard tujuan
   if (!window.location.pathname.startsWith(pending)) return;
-  showLoader(target);
+  showLoader({ prefix: pending, ...target });
 }
 
-// Pasang penangkap klik link menuju dashboard (sekali per halaman).
 function installNavInterceptor() {
   if (window.__loaderNavInstalled) return;
   window.__loaderNavInstalled = true;
@@ -227,14 +409,14 @@ function installNavInterceptor() {
     if (url.origin !== window.location.origin) return;
     const target = targetFor(url.pathname);
     if (!target) return;
-    if (window.__loaderActive) { e.preventDefault(); return; } // cegah klik ganda
-    // Halaman yang sama tidak perlu animasi
+    if (window.__loaderActive) { e.preventDefault(); return; }
     if (window.location.pathname === url.pathname) return;
     try { sessionStorage.setItem(PENDING_KEY, target.prefix); } catch { /* abaikan */ }
     showLoader(target);
   }, true);
-  // Halaman dikembalikan dari cache (tombol Back): tutup overlay yang tertinggal
   window.addEventListener('pageshow', (e) => { if (e.persisted) hideLoader(true); });
+  window.addEventListener('online', () => { if (overlay) startMonitor(); });
+  window.addEventListener('offline', () => { if (overlay) setState('offline'); });
 }
 
 installNavInterceptor();

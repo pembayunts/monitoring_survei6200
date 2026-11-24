@@ -235,3 +235,90 @@ html.loader-open, html.loader-open body { overflow: hidden; }
 /* Saat animasi akan tampil: halaman di belakang disembunyikan (tanpa layar kosong atau kedipan) */
 html.loader-boot body { background: var(--page-bg); }
 html.loader-boot #app { visibility: hidden; }
+
+/* ---------- Kondisi jaringan bermasalah (Revisi #17 tambahan) ---------- */
+.page-loader {
+  --ld-cloud: #E2E8F0;
+  --ld-danger: #F43F5E;
+  --ld-white: #FFFFFF;
+  --ld-desk: #CBD5E1;
+  --ld-desk-2: #94A3B8;
+  --ld-laptop: #475569;
+  --ld-laptop-base: #94A3B8;
+}
+[data-theme="dark"] .page-loader {
+  --ld-cloud: #3B4A63;
+  --ld-danger: #FB7185;
+  --ld-desk: #334155;
+  --ld-desk-2: #1E293B;
+  --ld-laptop: #64748B;
+  --ld-laptop-base: #475569;
+}
+
+.ld-art-problem { display: none; }
+.page-loader.is-problem .ld-art-problem { display: block; }
+.page-loader.is-problem .ld-art:not(.ld-art-problem) { display: none; }
+
+.ld-status {
+  display: inline-flex; align-items: center; gap: 6px;
+  margin-top: 10px; padding: 4px 12px; border-radius: 999px;
+  font-size: 12px; font-weight: 600;
+  background: var(--primary-soft); color: var(--primary-dark);
+}
+.ld-status[data-state="slow"] { background: var(--warning-soft); color: var(--warning); }
+.ld-status[data-state="offline"], .ld-status[data-state="server"] { background: var(--danger-soft); color: var(--danger); }
+
+/* Karakter frustrasi: kepala menoleh, tangan mengetuk, sesekali mengangkat tangan */
+.ld-pq-head { animation: ld-pq-head 3.6s ease-in-out infinite; }
+@keyframes ld-pq-head {
+  0%, 100% { transform: rotate(0deg); }
+  25% { transform: rotate(-9deg); }
+  50% { transform: rotate(0deg); }
+  75% { transform: rotate(9deg); }
+}
+.ld-pq-tap { animation: ld-pq-tap 3.6s ease-in-out infinite; }
+@keyframes ld-pq-tap {
+  0%, 100% { transform: translateY(0); }
+  8% { transform: translateY(4px); }
+  16% { transform: translateY(0); }
+  24% { transform: translateY(4px); }
+  32%, 100% { transform: translateY(0); }
+}
+.ld-pq-raise { animation: ld-pq-raise 3.6s ease-in-out infinite; }
+@keyframes ld-pq-raise {
+  0%, 58% { transform: rotate(0deg); }
+  66%, 78% { transform: rotate(-38deg); }
+  86%, 100% { transform: rotate(0deg); }
+}
+.ld-pq-eye { transform-box: fill-box; transform-origin: center; animation: ld-pq-blink 4.2s ease-in-out infinite; }
+@keyframes ld-pq-blink {
+  0%, 92%, 100% { transform: scaleY(1); }
+  95% { transform: scaleY(0.1); }
+}
+.ld-pq-mouth { transform-box: fill-box; transform-origin: center; animation: ld-pq-mouth 2.4s ease-in-out infinite; }
+@keyframes ld-pq-mouth { 0%, 100% { transform: scaleX(1); } 50% { transform: scaleX(0.85); } }
+.ld-pq-sweat { animation: ld-pq-sweat 2.8s ease-in infinite; }
+@keyframes ld-pq-sweat { 0% { opacity: 0; transform: translateY(0); } 20% { opacity: 1; } 70% { opacity: 1; transform: translateY(8px); } 100% { opacity: 0; transform: translateY(10px); } }
+
+/* Ikon Wi-Fi berkedip halus; sinyal naik-turun; tanda seru sesekali */
+.ld-pq-wifi { transform-box: fill-box; transform-origin: center; animation: ld-pq-wifi 2.4s ease-in-out infinite; }
+@keyframes ld-pq-wifi { 0%, 100% { opacity: 1; } 50% { opacity: 0.25; } }
+.ld-pq-bar { transform-box: fill-box; transform-origin: 50% 100%; animation: ld-pq-bar 2.4s ease-in-out infinite; }
+.ld-pq-bar-2 { animation-delay: -0.3s; }
+.ld-pq-bar-3 { animation-delay: -0.6s; }
+@keyframes ld-pq-bar { 0%, 100% { transform: scaleY(1); opacity: 1; } 50% { transform: scaleY(0.2); opacity: 0.25; } }
+.ld-pq-alert { transform-box: fill-box; transform-origin: center; animation: ld-pq-alert 3.6s ease-in-out infinite; }
+@keyframes ld-pq-alert { 0%, 66% { transform: scale(0); opacity: 0; } 74% { transform: scale(1.12); opacity: 1; } 84%, 100% { transform: scale(1); opacity: 0.9; } }
+.ld-pq-cut { stroke-dasharray: 70; animation: ld-pq-cut 3.6s ease-in-out infinite; }
+@keyframes ld-pq-cut { 0%, 100% { stroke-dashoffset: 70; opacity: 0.2; } 45%, 75% { stroke-dashoffset: 0; opacity: 1; } }
+.ld-pq-cloud-1 { animation: ld-pq-float 5s ease-in-out infinite; }
+.ld-pq-cloud-2 { animation: ld-pq-float 6s ease-in-out infinite reverse; }
+@keyframes ld-pq-float { 0%, 100% { transform: translateX(0); } 50% { transform: translateX(5px); } }
+.ld-pq-dot { animation: ld-pq-dot 1.2s ease-in-out infinite; }
+.ld-pq-dot-2 { animation-delay: 0.2s; }
+.ld-pq-dot-3 { animation-delay: 0.4s; }
+@keyframes ld-pq-dot { 0%, 80%, 100% { opacity: 0.25; } 40% { opacity: 1; } }
+
+.page-loader.is-reduced .ld-pq-head, .page-loader.is-reduced .ld-pq-tap, .page-loader.is-reduced .ld-pq-raise,
+.page-loader.is-reduced .ld-pq-sweat, .page-loader.is-reduced .ld-pq-alert, .page-loader.is-reduced .ld-pq-cloud-1,
+.page-loader.is-reduced .ld-pq-cloud-2, .page-loader.is-reduced .ld-pq-dot { animation: none; }

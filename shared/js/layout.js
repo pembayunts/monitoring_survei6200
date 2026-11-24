@@ -15,7 +15,7 @@ import { escapeHtml } from './helpers.js';
 import { icon } from './icons.js';
 import { SHARED_BRAND } from './brand.js';
 import { themeToggleHtml, wireThemeToggles } from './theme.js';
-import { resumeLoaderIfPending, hideLoader } from './loader.js';
+import { resumeLoaderIfPending, hideLoader, runWithRecovery } from './loader.js';
 
 const body = document.body;
 const dashKey = body.dataset.dashboard;
@@ -121,7 +121,8 @@ async function boot() {
   const content = document.getElementById('content');
   try {
     const pageModule = await import(`/${dashKey}/js/${pageKey}.js`);
-    await pageModule.init({ dashboard: dashKey, page: pageKey, content, dash });
+    const target = { prefix: `/${dashKey}/`, title: `Menuju ke Dashboard Monitoring ${dash.short}...` };
+    await runWithRecovery(() => pageModule.init({ dashboard: dashKey, page: pageKey, content, dash }), target);
     hideLoader();
   } catch (err) {
     console.error(err);
