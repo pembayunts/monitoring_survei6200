@@ -27,7 +27,7 @@ export async function init(ctx) {
   const years = ref.tahunOptions;
   ctx.content.innerHTML = `
     <div class="page-head">
-      <h1>Monitoring SKLNPT</h1>
+      <h1>Dashboard Monitoring</h1>
       <p>Monitoring Pencacahan, Pengolahan &amp; Fenomena</p>
     </div>
     ${filterBar(`

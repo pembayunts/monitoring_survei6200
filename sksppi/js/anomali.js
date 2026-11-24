@@ -17,7 +17,7 @@ export async function init(ctx) {
   ref = await loadRef('sksppi');
   state.tahun = ref.tahunOptions[0];
   ctx.content.innerHTML = `
-    <div class="page-head"><h1>Anomali SKSPPI</h1><p>Monitoring dan tindak lanjut anomali data SKSPPI</p></div>
+    <div class="page-head"><h1>Anomali</h1><p>Monitoring dan tindak lanjut anomali data SKSPPI</p></div>
     ${filterBar(`
       <label class="form-label" style="margin:0">Tahun:</label>
       <select class="form-select" id="an-tahun" style="width:120px">${options(ref.tahunOptions, state.tahun)}</select>

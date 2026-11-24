@@ -16,7 +16,7 @@ let state = { tahun: '', kode: '', rows: [] };
 export async function init(ctx) {
   ref = await loadRef('sklnpt');
   ctx.content.innerHTML = `
-    <div class="page-head"><h1>Jadwal Pelatihan SKLNPT</h1><p>Kelola jadwal pelatihan petugas per kabupaten/kota</p></div>
+    <div class="page-head"><h1>Pelatihan dan Laporan</h1><p>Kelola jadwal pelatihan petugas per kabupaten/kota</p></div>
     ${filterBar(`
       <select class="form-select" id="p-tahun" style="width:150px">
         <option value="">Semua Tahun</option>${options(ref.tahunOptions, state.tahun)}</select>

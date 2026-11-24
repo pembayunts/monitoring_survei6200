@@ -11,14 +11,15 @@ export const DASHBOARD = {
   title: 'Dashboard Monitoring SKLNPT',
   short: 'SKLNPT',
   subtitle: 'Survei Khusus Lembaga Nonprofit yang Melayani Rumah Tangga',
+  // Nama dan urutan menu seragam dengan SKSPPI (Revisi #3). Menu Fenomena khusus SKLNPT.
   menus: {
-    dashboard:    { label: 'Dashboard Monitoring', icon: 'dashboard' },
-    sampel:       { label: 'Sampel SKLNPT',        icon: 'list' },
-    pelatihan:    { label: 'Jadwal Pelatihan',     icon: 'calendar' },
-    admin:        { label: 'Admin Kab/Kota',       icon: 'users' },
-    anomali:      { label: 'Pengecekan Anomali',   icon: 'alert' },
-    fenomena:     { label: 'Upload Fenomena',      icon: 'map' },
-    administrasi: { label: 'Arsip Administrasi',   icon: 'folder' },
+    dashboard:    { label: 'Dashboard Monitoring',   icon: 'dashboard' },
+    sampel:       { label: 'Sampel SKLNPT',          icon: 'list' },
+    pelatihan:    { label: 'Pelatihan dan Laporan',  icon: 'calendar' },
+    admin:        { label: 'Manajemen Admin',        icon: 'users' },
+    anomali:      { label: 'Anomali',                icon: 'alert' },
+    fenomena:     { label: 'Fenomena',               icon: 'map' },
+    administrasi: { label: 'Arsip Administrasi',     icon: 'folder' },
   },
   menuGroups: [
     { label: 'Menu Utama', items: ['dashboard', 'sampel', 'pelatihan'] },

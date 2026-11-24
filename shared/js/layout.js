@@ -19,6 +19,9 @@ const body = document.body;
 const dashKey = body.dataset.dashboard;
 const pageKey = body.dataset.page;
 
+const SIDEBAR_KEY = 'sidebar-collapsed';
+const mobileMQ = window.matchMedia('(max-width: 860px)');
+
 // Membuat sidebar + header di dalam #app.
 function renderShell(dash, activeKey) {
   const groups = dash.menuGroups.map((g) => `
@@ -26,24 +29,29 @@ function renderShell(dash, activeKey) {
     ${g.items.map((key) => {
       const m = dash.menus[key];
       const active = key === activeKey ? ' active' : '';
-      return `<a class="nav-item${active}" href="/${dash.key}/pages/${key}.html"${active ? ' aria-current="page"' : ''}>
+      return `<a class="nav-item${active}" href="/${dash.key}/pages/${key}.html" title="${escapeHtml(m.label)}"${active ? ' aria-current="page"' : ''}>
         ${icon(m.icon)}<span>${escapeHtml(m.label)}</span></a>`;
     }).join('')}`).join('');
 
+  // Status sidebar tertutup hanya berlaku di desktop; disimpan agar tetap saat pindah menu.
+  let collapsed = false;
+  try { collapsed = !mobileMQ.matches && localStorage.getItem(SIDEBAR_KEY) === '1'; } catch { /* abaikan */ }
+
   const current = dash.menus[activeKey];
   document.getElementById('app').innerHTML = `
-    <div class="app">
+    <div class="app${collapsed ? ' collapsed' : ''}" id="appShell">
       <aside class="sidebar" id="sidebar">
         <div class="sidebar-brand">
           <div class="brand-title">${escapeHtml(dash.title)}</div>
           <div class="brand-sub">${escapeHtml(dash.subtitle)}</div>
+          <div class="brand-short">${escapeHtml(dash.short)}</div>
         </div>
         <nav class="nav">${groups}</nav>
         <div class="sidebar-footer">${escapeHtml(SHARED_BRAND.copyright)}</div>
       </aside>
       <div class="main">
         <header class="topbar">
-          <button type="button" class="menu-toggle" id="menuToggle" aria-label="Buka menu">${icon('menu')}</button>
+          <button type="button" class="menu-toggle" id="menuToggle">${icon('menu')}</button>
           <div class="crumb">${escapeHtml(dash.short)} &nbsp;›&nbsp; <strong>${escapeHtml(current ? current.label : '')}</strong></div>
           <div class="spacer"></div>
           <a class="btn btn-outline btn-sm" href="/">${icon('home', 16)} Beranda</a>
@@ -54,10 +62,12 @@ function renderShell(dash, activeKey) {
       </div>
     </div>`;
 
-  // Sidebar untuk layar kecil (tablet/HP)
+  const appEl = document.getElementById('appShell');
   const sidebar = document.getElementById('sidebar');
   const toggle = document.getElementById('menuToggle');
   let backdrop = null;
+
+  // Layar kecil/tablet: sidebar menjadi laci (drawer) yang dibuka-tutup.
   const setOpen = (open) => {
     sidebar.classList.toggle('open', open);
     if (open && !backdrop) {
@@ -69,9 +79,30 @@ function renderShell(dash, activeKey) {
       backdrop.remove();
       backdrop = null;
     }
+    syncToggle();
   };
-  toggle.addEventListener('click', () => setOpen(!sidebar.classList.contains('open')));
+
+  // Label tombol mengikuti kondisi saat ini (untuk pembaca layar dan tooltip).
+  const syncToggle = () => {
+    let label;
+    if (mobileMQ.matches) label = sidebar.classList.contains('open') ? 'Tutup menu' : 'Buka menu';
+    else label = appEl.classList.contains('collapsed') ? 'Lebarkan sidebar' : 'Kecilkan sidebar';
+    toggle.setAttribute('aria-label', label);
+    toggle.title = label;
+  };
+
+  toggle.addEventListener('click', () => {
+    if (mobileMQ.matches) {
+      setOpen(!sidebar.classList.contains('open'));
+      return;
+    }
+    const isCollapsed = appEl.classList.toggle('collapsed');
+    try { localStorage.setItem(SIDEBAR_KEY, isCollapsed ? '1' : '0'); } catch { /* abaikan */ }
+    syncToggle();
+  });
+  mobileMQ.addEventListener('change', () => { setOpen(false); syncToggle(); });
   sidebar.querySelectorAll('.nav-item').forEach((a) => a.addEventListener('click', () => setOpen(false)));
+  syncToggle();
 }
 
 async function boot() {

@@ -16,7 +16,7 @@ let state = { tahun: '2026', triwulan: 'Tambahan', kode: '', jenis: '', rows: []
 export async function init(ctx) {
   ref = await loadRef('sklnpt');
   ctx.content.innerHTML = `
-    <div class="page-head"><h1>Upload Fenomena SKLNPT</h1>
+    <div class="page-head"><h1>Fenomena</h1>
       <p>Dokumentasi fenomena lapangan per triwulan — bukti dari berita, foto, dll.</p></div>
     ${filterBar(`
       <select class="form-select" id="f-tahun-s" style="width:120px">${options(ref.tahunOptions, state.tahun)}</select>

@@ -17,7 +17,7 @@ export async function init(ctx) {
   ref = await loadRef('sklnpt');
   ctx.content.innerHTML = `
     <div class="page-head">
-      <h1>Admin FASIH-SM SKLNPT Kabupaten/Kota</h1>
+      <h1>Manajemen Admin</h1>
       <p>Kelola admin FASIH-SM SKLNPT (maksimal 2 admin per kabupaten/kota)</p>
     </div>
     ${filterBar(`

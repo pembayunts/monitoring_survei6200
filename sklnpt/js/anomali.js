@@ -22,7 +22,7 @@ const badge = (s) => {
 export async function init(ctx) {
   ref = await loadRef('sklnpt');
   ctx.content.innerHTML = `
-    <div class="page-head"><h1>Pengecekan Anomali</h1><p>Monitoring dan tindak lanjut anomali data SKLNPT</p></div>
+    <div class="page-head"><h1>Anomali</h1><p>Monitoring dan tindak lanjut anomali data SKLNPT</p></div>
     <div class="tab-bar" style="display:flex;gap:8px;margin-bottom:16px">
       <button class="btn btn-outline" data-tab="provinsi">Anomali Provinsi</button>
       <button class="btn btn-outline" data-tab="pusat">Anomali Pusat</button>
