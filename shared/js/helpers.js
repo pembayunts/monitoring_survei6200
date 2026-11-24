@@ -33,9 +33,20 @@ export function formatTanggalIndo(tglStr) {
   return `${d.getDate()} ${BULAN[d.getMonth()]} ${d.getFullYear()}`;
 }
 
-// Kelas warna badge berdasarkan persen capaian.
+// Persen dengan 2 angka di belakang koma dan pemisah koma (contoh: 85,25%).
+export function formatPersen2(v) {
+  return `${Number(v || 0).toFixed(2).replace('.', ',')}%`;
+}
+
+// Persentase asli dari realisasi dan target (tanpa pembulatan).
+export function persenOf(realisasi, target) {
+  return target > 0 ? (Number(realisasi) / Number(target)) * 100 : 0;
+}
+
+// Kelas warna badge berdasarkan persen capaian. Sama dengan legend peta:
+// >= 100% hijau (Selesai), 1-99% kuning (Dalam Proses), 0% merah (Belum Dikerjakan).
 export function badgeClassPersen(pct) {
   if (pct >= 100) return 'badge-success';
-  if (pct >= 50) return 'badge-warning';
+  if (pct > 0) return 'badge-warning';
   return 'badge-danger';
 }

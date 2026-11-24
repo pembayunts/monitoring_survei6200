@@ -21,7 +21,6 @@ export function loadScript(url) {
 }
 
 const XLSX_URL = 'https://cdn.jsdelivr.net/npm/xlsx@0.18.5/dist/xlsx.full.min.js';
-const HTML2PDF_URL = 'https://cdnjs.cloudflare.com/ajax/libs/html2pdf.js/0.10.1/html2pdf.bundle.min.js';
 
 // Ekspor tabel HTML (elemen <table>) ke file .xlsx.
 export async function exportTableToExcel(tableEl, filename) {
@@ -40,15 +39,41 @@ export async function exportRowsToExcel(rows, filename, sheetName = 'Data') {
   window.XLSX.writeFile(wb, `${filename}.xlsx`);
 }
 
-// Ekspor elemen (misal kartu tabel) ke PDF.
+const HTML2CANVAS_URL = 'https://cdnjs.cloudflare.com/ajax/libs/html2canvas/1.4.1/html2canvas.min.js';
+const JSPDF_URL = 'https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js';
+
+// Ekspor elemen (kartu tabel) ke PDF satu halaman.
+// Elemen difoto sekali, lalu dipaskan ke satu halaman A3 landscape (tidak terpotong ke halaman lain).
 export async function exportElementToPdf(el, filename) {
   if (!el) throw new Error('Elemen untuk PDF tidak ditemukan.');
-  await loadScript(HTML2PDF_URL);
-  await window.html2pdf().from(el).set({
-    margin: 8,
-    filename: `${filename}.pdf`,
-    image: { type: 'jpeg', quality: 0.95 },
-    html2canvas: { scale: 2, useCORS: true },
-    jsPDF: { unit: 'mm', format: 'a4', orientation: 'landscape' },
-  }).save();
+  await Promise.all([loadScript(HTML2CANVAS_URL), loadScript(JSPDF_URL)]);
+
+  // Area tabel yang bisa digulir dibuka penuh agar seluruh kolom ikut terfoto
+  const wraps = [...el.querySelectorAll('.table-wrap')];
+  const prevOverflow = wraps.map((w) => w.style.overflow);
+  wraps.forEach((w) => { w.style.overflow = 'visible'; });
+  try {
+    const canvas = await window.html2canvas(el, {
+      scale: 2,
+      backgroundColor: '#FFFFFF',
+      useCORS: true,
+      logging: false,
+      windowWidth: el.scrollWidth + 40,
+    });
+    const { jsPDF } = window.jspdf;
+    const pdf = new jsPDF({ orientation: 'landscape', unit: 'mm', format: 'a3' });
+    const pageW = pdf.internal.pageSize.getWidth();
+    const pageH = pdf.internal.pageSize.getHeight();
+    const margin = 10;
+    const availW = pageW - margin * 2;
+    const availH = pageH - margin * 2;
+    const ratio = canvas.width / canvas.height;
+    let w = availW;
+    let h = w / ratio;
+    if (h > availH) { h = availH; w = h * ratio; }
+    pdf.addImage(canvas.toDataURL('image/jpeg', 0.95), 'JPEG', (pageW - w) / 2, margin, w, h);
+    pdf.save(`${filename}.pdf`);
+  } finally {
+    wraps.forEach((w, i) => { w.style.overflow = prevOverflow[i]; });
+  }
 }

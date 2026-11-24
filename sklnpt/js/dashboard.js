@@ -5,7 +5,7 @@
 // ============================================================
 import { api, guardSubmit } from '/shared/js/api-client.js';
 import { loadRef } from '/shared/js/refs.js';
-import { escapeHtml, formatAngka, badgeClassPersen } from '/shared/js/helpers.js';
+import { escapeHtml, formatAngka, badgeClassPersen, formatPersen2, persenOf } from '/shared/js/helpers.js';
 import { options, filterBar, field, input, readValues, rowActions, onRowAction, triwulanList } from '/shared/js/forms.js';
 import { openModal, toast } from '/shared/js/ui.js';
 import { exportTableToExcel, exportElementToPdf } from '/shared/js/export.js';
@@ -48,9 +48,9 @@ export async function init(ctx) {
       <p class="form-hint" style="margin-top:10px">Pencacahan: submitted by pencacah · Pengolahan: approved/completed by admin kab</p>
     </div>
     <div class="grid-2" style="display:grid;grid-template-columns:1fr 1fr;gap:16px;margin-top:16px">
-      <div class="card"><div class="card-title">Progress Pencacahan SKLNPT</div>
+      <div class="card map-card"><div class="card-title">Progress Pencacahan SKLNPT</div>
         <div id="map-pencacahan" class="map-box"></div></div>
-      <div class="card"><div class="card-title">Progress Pengolahan SKLNPT</div>
+      <div class="card map-card"><div class="card-title">Progress Pengolahan SKLNPT</div>
         <div id="map-pengolahan" class="map-box"></div></div>
     </div>`;
 
@@ -117,23 +117,19 @@ function totals(rows) {
 
 function renderStats(ctx) {
   const t = totals(state.rows);
-  const pc = pct(t.rc, t.tc);
-  const po = pct(t.ro, t.to);
+  const pc = formatPersen2(persenOf(t.rc, t.tc));
+  const po = formatPersen2(persenOf(t.ro, t.to));
   const cards = [
     ['Target Pencacahan', formatAngka(t.tc), `Realisasi: ${formatAngka(t.rc)}`],
-    ['% Pencacahan', `${pc}%`, 'Se-Kalimantan Tengah'],
+    ['% Pencacahan', pc, 'Se-Kalimantan Tengah'],
     ['Target Pengolahan', formatAngka(t.to), `Realisasi: ${formatAngka(t.ro)}`],
-    ['% Pengolahan', `${po}%`, 'Se-Kalimantan Tengah'],
+    ['% Pengolahan', po, 'Se-Kalimantan Tengah'],
     ['Fenomena SKLNPT', formatAngka(t.rf), `Target: ${formatAngka(t.tf)}`],
   ];
   ctx.content.querySelector('#dash-stats').innerHTML = cards.map(([l, v, s]) =>
     `<div class="stat"><div class="stat-label">${escapeHtml(l)}</div><div class="stat-value">${escapeHtml(v)}</div><div class="form-hint">${escapeHtml(s)}</div></div>`
   ).join('');
 }
-
-// Persentase dengan 2 angka di belakang koma, pemisah koma (contoh: 85,25%)
-function persenExact(real, target) { return target > 0 ? (real / target) * 100 : 0; }
-function fmtPersen2(v) { return `${v.toFixed(2).replace('.', ',')}%`; }
 
 function renderTable(ctx) {
   const p = state.periode || {};
@@ -161,45 +157,46 @@ function renderTable(ctx) {
     </tr>
   </thead>`;
 
+  const pctCell = (v) => `<td><span class="badge ${badgeClassPersen(v)}">${formatPersen2(v)}</span></td>`;
   const rowsHtml = state.rows.map((d) => {
-    const pC = persenExact(d.realisasiCacah, d.targetCacah);
-    const pO = persenExact(d.realisasiOlah, d.targetOlah);
-    const pF = persenExact(d.realisasiFenomena, d.targetFenomena);
+    const pC = persenOf(d.realisasiCacah, d.targetCacah);
+    const pO = persenOf(d.realisasiOlah, d.targetOlah);
+    const pF = persenOf(d.realisasiFenomena, d.targetFenomena);
     const ket = d.jumlahFenomena ? `${d.jumlahFenomena} jenis lembaga` : '—';
     return `<tr>
-      <td>${escapeHtml(d.kode)}</td><td>${escapeHtml(d.kabupaten)}</td>
+      <td>${escapeHtml(d.kode)}</td><td class="td-left">${escapeHtml(d.kabupaten)}</td>
       <td class="num">${formatAngka(d.realisasiCacah)}</td><td class="num">${formatAngka(d.targetCacah)}</td>
-      <td><span class="badge ${badgeClassPersen(pC)}">${fmtPersen2(pC)}</span></td>
+      ${pctCell(pC)}
       <td class="num">${formatAngka(d.realisasiOlah)}</td><td class="num">${formatAngka(d.targetOlah)}</td>
-      <td><span class="badge ${badgeClassPersen(pO)}">${fmtPersen2(pO)}</span></td>
+      ${pctCell(pO)}
       <td class="num">${formatAngka(d.realisasiFenomena)}</td><td class="num">${formatAngka(d.targetFenomena)}</td>
-      <td><span class="badge ${badgeClassPersen(pF)}">${fmtPersen2(pF)}</span></td>
+      ${pctCell(pF)}
       <td>${escapeHtml(ket)}</td>
       <td>${rowActions([{ act: 'edit', label: 'Edit' }], d.kode)}</td>
     </tr>`;
   });
   const t = totals(state.rows);
-  const tC = persenExact(t.rc, t.tc);
-  const tO = persenExact(t.ro, t.to);
-  const tF = persenExact(t.rf, t.tf);
+  const tC = persenOf(t.rc, t.tc);
+  const tO = persenOf(t.ro, t.to);
+  const tF = persenOf(t.rf, t.tf);
   rowsHtml.push(`<tr style="background:var(--primary-soft);font-weight:700">
     <td colspan="2">TOTAL</td>
-    <td class="num">${formatAngka(t.rc)}</td><td class="num">${formatAngka(t.tc)}</td><td>${fmtPersen2(tC)}</td>
-    <td class="num">${formatAngka(t.ro)}</td><td class="num">${formatAngka(t.to)}</td><td>${fmtPersen2(tO)}</td>
-    <td class="num">${formatAngka(t.rf)}</td><td class="num">${formatAngka(t.tf)}</td><td>${fmtPersen2(tF)}</td>
+    <td class="num">${formatAngka(t.rc)}</td><td class="num">${formatAngka(t.tc)}</td>${pctCell(tC)}
+    <td class="num">${formatAngka(t.ro)}</td><td class="num">${formatAngka(t.to)}</td>${pctCell(tO)}
+    <td class="num">${formatAngka(t.rf)}</td><td class="num">${formatAngka(t.tf)}</td>${pctCell(tF)}
     <td></td><td></td></tr>`);
 
   const body = state.rows.length
     ? rowsHtml.join('')
     : '<tr><td colspan="13" class="empty">Tidak ada data.</td></tr>' + rowsHtml.slice(-1).join('');
-  ctx.content.querySelector('#dash-table').innerHTML = `<div class="table-wrap"><table class="table" id="dash-monitoring-table">
+  ctx.content.querySelector('#dash-table').innerHTML = `<div class="table-wrap"><table class="table tbl-monitoring" id="dash-monitoring-table">
     ${thead}<tbody>${body}</tbody></table></div>`;
 }
 
 function drawMaps(ctx) {
   // Peta memakai persentase asli (bukan dibulatkan) agar warna sesuai progres sebenarnya
-  const pencacahan = state.rows.map((d) => ({ kabupaten: d.kabupaten, pct: persenExact(d.realisasiCacah, d.targetCacah) }));
-  const pengolahan = state.rows.map((d) => ({ kabupaten: d.kabupaten, pct: persenExact(d.realisasiOlah, d.targetOlah) }));
+  const pencacahan = state.rows.map((d) => ({ kabupaten: d.kabupaten, pct: persenOf(d.realisasiCacah, d.targetCacah) }));
+  const pengolahan = state.rows.map((d) => ({ kabupaten: d.kabupaten, pct: persenOf(d.realisasiOlah, d.targetOlah) }));
   renderChoropleth(ctx.content.querySelector('#map-pencacahan'), pencacahan, { label: 'Pencacahan' })
     .catch((e) => toast(`Peta pencacahan gagal: ${e.message}`, 'error'));
   renderChoropleth(ctx.content.querySelector('#map-pengolahan'), pengolahan, { label: 'Pengolahan' })

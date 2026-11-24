@@ -66,12 +66,12 @@ export function readValues(root, ids) {
 }
 
 // Tabel HTML. columns: [{ label, align? }]. rows: array string HTML (sudah berisi <td>).
-export function table(columns, rowsHtml, { id = '', empty = 'Tidak ada data.' } = {}) {
+export function table(columns, rowsHtml, { id = '', empty = 'Tidak ada data.', cls = '' } = {}) {
   const head = columns.map((c) => `<th${c.align ? ` style="text-align:${c.align}"` : ''}>${escapeHtml(c.label)}</th>`).join('');
   const body = rowsHtml.length
     ? rowsHtml.join('')
     : `<tr><td colspan="${columns.length}" class="empty">${escapeHtml(empty)}</td></tr>`;
-  return `<div class="table-wrap"><table class="table"${id ? ` id="${id}"` : ''}>
+  return `<div class="table-wrap"><table class="table${cls ? ` ${cls}` : ''}"${id ? ` id="${id}"` : ''}>
     <thead><tr>${head}</tr></thead><tbody>${body}</tbody></table></div>`;
 }
 
