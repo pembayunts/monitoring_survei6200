@@ -1,14 +1,40 @@
 /* ============================================================
    pages/landing/landing.css
-   Gaya khusus landing page (halaman utama). Warna dan font dari global.css.
+   Halaman awal (landing). Gradasi biru-ungu dengan efek glow lembut.
+   Warna mengikuti tema (light / dark) dari global.css.
    ============================================================ */
 
 body.landing {
+  position: relative;
   min-height: 100vh;
   display: flex;
   flex-direction: column;
-  background: linear-gradient(180deg, #FFFFFF 0%, var(--bg) 60%);
+  background: var(--landing-bg);
+  background-attachment: fixed;
+  overflow-x: hidden;
 }
+
+/* Elemen dekoratif: cahaya lembut di belakang, tidak mengganggu form */
+body.landing::before,
+body.landing::after {
+  content: '';
+  position: fixed;
+  z-index: 0;
+  border-radius: 50%;
+  pointer-events: none;
+  filter: blur(60px);
+  opacity: 0.55;
+}
+body.landing::before {
+  width: 520px; height: 520px; top: -160px; left: -140px;
+  background: radial-gradient(circle, var(--glow) 0%, transparent 70%);
+}
+body.landing::after {
+  width: 600px; height: 600px; bottom: -220px; right: -180px;
+  background: radial-gradient(circle, rgba(139, 92, 246, 0.22) 0%, transparent 70%);
+}
+
+body.landing > * { position: relative; z-index: 1; }
 
 .landing-wrap {
   width: 100%;
@@ -20,16 +46,20 @@ body.landing {
 /* ---------- Header ---------- */
 .landing-header {
   border-bottom: 1px solid var(--border);
-  background: rgba(255, 255, 255, 0.9);
+  background: var(--card-bg);
+  opacity: 0.94;
   position: sticky; top: 0; z-index: 10;
-  backdrop-filter: blur(6px);
+  backdrop-filter: blur(8px);
 }
 .header-inner { display: flex; align-items: center; gap: 12px; height: 64px; }
+.header-inner .spacer { flex: 1; }
 .logo-mark {
   width: 36px; height: 36px; border-radius: 9px;
-  background: var(--primary); color: var(--white);
+  background: linear-gradient(135deg, #2563EB, #7C3AED);
+  color: var(--on-primary);
   display: flex; align-items: center; justify-content: center;
   font-weight: 800; font-size: 12px; letter-spacing: 0.04em;
+  box-shadow: 0 6px 16px var(--glow);
 }
 .header-title { font-weight: 700; font-size: 15px; color: var(--text); line-height: 1.2; }
 .header-sub { font-size: 12px; color: var(--text-2); }
@@ -46,6 +76,15 @@ body.landing {
   max-width: 820px;
   margin: 0 auto;
   letter-spacing: -0.01em;
+  background: linear-gradient(90deg, #2563EB, #7C3AED);
+  -webkit-background-clip: text;
+  background-clip: text;
+  -webkit-text-fill-color: transparent;
+}
+[data-theme="dark"] .hero h1 {
+  background: linear-gradient(90deg, #93C5FD, #C4B5FD);
+  -webkit-background-clip: text;
+  background-clip: text;
 }
 .hero-sub {
   color: var(--text-2);
@@ -64,7 +103,7 @@ body.landing {
 }
 
 .dash-card {
-  background: var(--white);
+  background: var(--card-bg);
   border: 1px solid var(--border);
   border-radius: 14px;
   box-shadow: var(--shadow);
@@ -75,8 +114,8 @@ body.landing {
 }
 .dash-card:hover {
   transform: translateY(-3px);
-  box-shadow: 0 12px 28px rgba(37, 99, 235, 0.12);
-  border-color: #BFDBFE;
+  box-shadow: 0 12px 28px var(--glow);
+  border-color: var(--info-border);
 }
 
 .card-icon {
@@ -96,7 +135,8 @@ body.landing {
   padding: 18px 0;
   font-size: 12.5px;
   color: var(--text-2);
-  background: var(--white);
+  background: var(--card-bg);
+  opacity: 0.94;
 }
 
 /* ---------- Responsif ---------- */

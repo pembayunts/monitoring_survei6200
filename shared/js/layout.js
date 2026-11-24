@@ -14,6 +14,7 @@
 import { escapeHtml } from './helpers.js';
 import { icon } from './icons.js';
 import { SHARED_BRAND } from './brand.js';
+import { themeToggleHtml, wireThemeToggles } from './theme.js';
 
 const body = document.body;
 const dashKey = body.dataset.dashboard;
@@ -54,6 +55,7 @@ function renderShell(dash, activeKey) {
           <button type="button" class="menu-toggle" id="menuToggle">${icon('menu')}</button>
           <div class="crumb">${escapeHtml(dash.short)} &nbsp;›&nbsp; <strong>${escapeHtml(current ? current.label : '')}</strong></div>
           <div class="spacer"></div>
+          ${themeToggleHtml()}
           <a class="btn btn-outline btn-sm" href="/">${icon('home', 16)} Beranda</a>
         </header>
         <main class="content" id="content">
@@ -103,6 +105,7 @@ function renderShell(dash, activeKey) {
   mobileMQ.addEventListener('change', () => { setOpen(false); syncToggle(); });
   sidebar.querySelectorAll('.nav-item').forEach((a) => a.addEventListener('click', () => setOpen(false)));
   syncToggle();
+  wireThemeToggles(document.getElementById('app'));
 }
 
 async function boot() {
