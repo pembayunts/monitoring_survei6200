@@ -1,11 +1,9 @@
 // ============================================================
-// sksppi/js/pelatihan.js — Menu 3: Pelatihan SKSPPI
-// Tiga bagian (sama dengan halaman asli):
-//   1. Bahan ajar & info tahun itu (link bahan ajar, link upload, deskripsi)
-//   2. Jadwal pelatihan per kab/kota (tambah, edit, hapus)
-//   3. Laporan PDF per kab/kota (upload, disimpan ke Google Drive)
-// Mengikuti loadPelatihan, savePelatihan, saveJadwalPelatihan, doUploadLaporan
-// di versi GAS.
+// sksppi/js/pelatihan.js — Menu 3: Pelatihan dan Laporan SKSPPI (Revisi #11)
+//   1. Informasi bahan ajar: link ditampilkan sebagai tombol, keterangan sebagai teks baca.
+//      Edit lewat tombol "Edit Informasi" (tetap bisa diubah oleh pengguna berhak edit).
+//   2. Tabel gabungan Jadwal + Laporan: satu baris per kabupaten/kota untuk setiap tahun.
+//      Baris tanpa data tampil dengan "-". Edit membuat jadwal bila belum ada.
 // ============================================================
 import { api, guardSubmit } from '/shared/js/api-client.js';
 import { loadRef } from '/shared/js/refs.js';
@@ -16,6 +14,8 @@ import { validatePdf, readAsDataUrl } from '/shared/js/files.js';
 
 let ref = null;
 let state = { tahun: '', bahan: null, jadwal: [], laporan: [] };
+const DASH = '-';
+const orDash = (v) => (v === undefined || v === null || String(v).trim() === '' ? DASH : String(v));
 
 export async function init(ctx) {
   ref = await loadRef('sksppi');
@@ -27,28 +27,20 @@ export async function init(ctx) {
       <select class="form-select" id="p-tahun" style="width:130px">${options(ref.tahunOptions, state.tahun)}</select>
       <button class="btn btn-outline" id="p-refresh">Refresh</button>`)}
     <div class="card">
-      <div class="card-title">Informasi &amp; Link Bahan Ajar</div>
+      <div class="card-title">Informasi &amp; Bahan Ajar</div>
       <div id="p-bahan"></div>
     </div>
     <div class="card" style="margin-top:16px">
-      <div class="card-title">Jadwal Pelatihan</div>
-      <div style="margin-bottom:10px"><button class="btn btn-primary" id="p-add-j">Tambah Jadwal</button></div>
-      <div id="p-jadwal"></div>
-    </div>
-    <div class="card" style="margin-top:16px">
-      <div class="card-title">Laporan Pelatihan (PDF)</div>
-      <div id="p-laporan"></div>
+      <div class="card-title">Jadwal dan Laporan Pelatihan</div>
+      <div id="p-table"></div>
     </div>`;
 
   ctx.content.querySelector('#p-tahun').addEventListener('change', (e) => { state.tahun = e.target.value; load(ctx); });
   ctx.content.querySelector('#p-refresh').addEventListener('click', () => load(ctx));
-  ctx.content.querySelector('#p-add-j').addEventListener('click', () => openJadwalForm(ctx, null));
-  onRowAction(ctx.content.querySelector('#p-jadwal'), {
-    edit: (id) => openJadwalForm(ctx, state.jadwal.find((r) => r.id === String(id))),
-    del: (id) => removeJadwal(ctx, String(id)),
-  });
-  onRowAction(ctx.content.querySelector('#p-laporan'), {
+  onRowAction(ctx.content.querySelector('#p-table'), {
+    edit: (kode) => openRowForm(ctx, String(kode)),
     upload: (kode) => openUpload(ctx, String(kode)),
+    del: (kode) => removeRow(ctx, String(kode)),
   });
   await load(ctx);
 }
@@ -64,80 +56,120 @@ async function load(ctx) {
     state.jadwal = jadwal.data;
     state.laporan = laporan.data;
     renderBahan(ctx);
-    renderJadwal(ctx);
-    renderLaporan(ctx);
+    renderTable(ctx);
   } catch (e) { toast(`Gagal memuat pelatihan: ${e.message}`, 'error'); }
 }
 
+// ---------- 1. Informasi & bahan ajar ----------
 function renderBahan(ctx) {
   const b = state.bahan || {};
+  const link = (b.link_bahan_ajar || '').trim();
   const el = ctx.content.querySelector('#p-bahan');
   el.innerHTML = `
-    <div style="display:grid;grid-template-columns:1fr 1fr;gap:12px">
-      ${field('Link Bahan Ajar (Google Drive)', input('b-bahan', { type: 'url', value: b.link_bahan_ajar || '', placeholder: 'https://...' }))}
-      ${field('Link Upload Laporan', input('b-upload', { type: 'url', value: b.link_upload_laporan || '', placeholder: 'https://...' }))}
+    <div style="display:grid;grid-template-columns:200px 1fr;gap:10px 16px;align-items:start;margin-bottom:12px">
+      <div class="form-label" style="margin:0">Link Bahan Ajar</div>
+      <div>${link
+        ? `<a class="btn btn-primary btn-sm" href="${escapeHtml(link)}" target="_blank" rel="noopener">Buka Bahan Ajar</a>`
+        : `<span class="form-hint">${DASH}</span>`}</div>
+      <div class="form-label" style="margin:0">Keterangan / Lokasi / Link Meeting</div>
+      <div style="white-space:pre-wrap">${escapeHtml(orDash(b.deskripsi))}</div>
     </div>
-    ${field('Keterangan / Lokasi / Link Meeting', textarea('b-desk', b.deskripsi || '', { rows: 3 }))}
-    <button class="btn btn-primary" id="b-save">Simpan Informasi</button>`;
-  const btn = el.querySelector('#b-save');
+    <button class="btn btn-outline btn-sm" id="b-edit">Edit Informasi</button>`;
+  el.querySelector('#b-edit').addEventListener('click', () => openBahanForm(ctx));
+}
+
+function openBahanForm(ctx) {
+  const b = state.bahan || {};
+  const m = openModal({
+    title: `Informasi Bahan Ajar ${state.tahun}`,
+    bodyHtml: `
+      ${field('Link Bahan Ajar (Google Drive)', input('b-bahan', { type: 'url', value: b.link_bahan_ajar || '', placeholder: 'https://...' }))}
+      ${field('Keterangan / Lokasi / Link Meeting', textarea('b-desk', b.deskripsi || '', { rows: 3 }))}`,
+    footHtml: `<button class="btn btn-outline" data-close>Batal</button><button class="btn btn-primary" id="b-save">Simpan</button>`,
+  });
+  const btn = m.foot.querySelector('#b-save');
   btn.addEventListener('click', guardSubmit(btn, async () => {
-    const v = readValues(el, ['b-bahan', 'b-upload', 'b-desk']);
+    const v = readValues(m.body, ['b-bahan', 'b-desk']);
     try {
+      // Link Upload Laporan tidak dikirim (form sudah dihapus); nilai lama di database tetap dipertahankan
       await api('/api/sksppi/pelatihan', { method: 'POST', body: {
-        action: 'saveBahan', tahun: state.tahun,
-        link_bahan_ajar: v['b-bahan'], link_upload_laporan: v['b-upload'], deskripsi: v['b-desk'],
+        action: 'saveBahan', tahun: state.tahun, link_bahan_ajar: v['b-bahan'], deskripsi: v['b-desk'],
       } });
+      m.close();
       toast('Informasi pelatihan disimpan.', 'success');
       await load(ctx);
     } catch (e) { toast(e.message, 'error'); }
   }));
 }
 
-function renderJadwal(ctx) {
-  const rows = state.jadwal.map((r) => `<tr>
-    <td>${escapeHtml(r.nama_kab)}</td><td>${escapeHtml(formatTanggalIndo(r.tanggal))}</td>
-    <td><span class="badge ${r.metode === 'Online' ? 'badge-primary' : 'badge-success'}">${escapeHtml(r.metode)}</span></td>
-    <td>${escapeHtml(r.keterangan)}</td>
-    <td>${r.id ? rowActions([{ act: 'edit', label: 'Edit' }, { act: 'del', label: 'Hapus', cls: 'btn-danger' }], r.id) : ''}</td></tr>`);
-  ctx.content.querySelector('#p-jadwal').innerHTML = table([
-    { label: 'Kabupaten/Kota' }, { label: 'Tanggal' }, { label: 'Metode' }, { label: 'Keterangan' }, { label: 'Aksi', align: 'center' },
-  ], rows, { empty: 'Belum ada jadwal pelatihan untuk tahun ini.' });
+// ---------- 2. Tabel gabungan jadwal dan laporan ----------
+// Satu baris per kabupaten/kota (master, urut kode ascending), termasuk yang belum punya data.
+function buildRows() {
+  return ref.kabupaten
+    .filter((k) => k.kode !== '6200')
+    .slice()
+    .sort((a, b) => a.kode.localeCompare(b.kode))
+    .map((k) => {
+      const jadwal = state.jadwal.find((j) => j.kode_kab === k.kode) || null;
+      const laporan = state.laporan.find((l) => l.kode_kab === k.kode) || null;
+      return { kode: k.kode, nama: k.nama, jadwal, laporan };
+    });
 }
 
-function renderLaporan(ctx) {
-  const byKab = {};
-  state.laporan.forEach((l) => { byKab[l.kode_kab] = l; });
-  const rows = ref.kabupaten.map((k) => {
-    const l = byKab[k.kode];
-    return `<tr><td>${escapeHtml(k.nama)}</td>
-      <td>${l && l.file_url ? `<a href="${escapeHtml(l.file_url)}" target="_blank" rel="noopener">${escapeHtml(l.file_name || 'Buka PDF')}</a>` : '<span class="form-hint">Belum ada</span>'}</td>
-      <td>${rowActions([{ act: 'upload', label: l ? 'Ganti PDF' : 'Upload PDF', cls: 'btn-primary' }], k.kode)}</td></tr>`;
+function renderTable(ctx) {
+  const rows = buildRows().map(({ kode, nama, jadwal, laporan }) => {
+    const aksi = [
+      { act: 'edit', label: 'Edit' },
+      { act: 'upload', label: laporan && laporan.file_url ? 'Ganti Laporan' : 'Upload Laporan', cls: 'btn-primary' },
+    ];
+    if (jadwal || (laporan && laporan.file_url)) aksi.push({ act: 'del', label: 'Hapus', cls: 'btn-danger' });
+    const laporanCell = laporan && laporan.file_url
+      ? `<a href="${escapeHtml(laporan.file_url)}" target="_blank" rel="noopener">${escapeHtml(laporan.file_name || 'Buka PDF')}</a>`
+      : DASH;
+    return `<tr>
+      <td>${escapeHtml(nama)}</td>
+      <td>${jadwal ? escapeHtml(formatTanggalIndo(jadwal.tanggal)) : DASH}</td>
+      <td>${jadwal ? `<span class="badge ${jadwal.metode === 'Online' ? 'badge-primary' : 'badge-success'}">${escapeHtml(jadwal.metode)}</span>` : DASH}</td>
+      <td>${escapeHtml(jadwal ? orDash(jadwal.keterangan) : DASH)}</td>
+      <td>${laporanCell}</td>
+      <td>${rowActions(aksi, kode)}</td></tr>`;
   });
-  ctx.content.querySelector('#p-laporan').innerHTML = table([
-    { label: 'Kabupaten/Kota' }, { label: 'File Laporan' }, { label: 'Aksi', align: 'center' },
-  ], rows);
+  ctx.content.querySelector('#p-table').innerHTML = table(
+    [{ label: 'Kabupaten/Kota' }, { label: 'Tanggal' }, { label: 'Metode' }, { label: 'Keterangan' },
+      { label: 'Laporan (PDF)' }, { label: 'Aksi', align: 'center' }],
+    rows, { cls: 'tbl-pelatihan' });
 }
 
-function openJadwalForm(ctx, row) {
-  const editing = !!row;
-  const r = row || {};
+function formJadwal(kode, jadwal) {
+  const r = jadwal || {};
+  return `${field('Kabupaten/Kota', select('j-kab', kabOptions(ref.kabupaten, kode, '-- Pilih --')), { required: true })}
+    <div style="display:grid;grid-template-columns:1fr 1fr;gap:12px">
+      ${field('Tanggal Pelaksanaan', `<input class="form-control" id="j-tgl" type="date" value="${escapeHtml(r.tanggal || '')}">`, { required: true, hint: `Harus di dalam tahun ${state.tahun}` })}
+      ${field('Metode', select('j-metode', options(ref.metodePelatihan, r.metode || 'Offline')))}
+    </div>
+    ${field('Keterangan', textarea('j-ket', r.keterangan || '', { rows: 2 }))}`;
+}
+
+function openRowForm(ctx, kode) {
+  const row = buildRows().find((x) => x.kode === kode);
+  if (!row) return;
+  const jadwal = row.jadwal;
   const m = openModal({
-    title: editing ? 'Edit Jadwal Pelatihan' : 'Tambah Jadwal Pelatihan',
-    bodyHtml: `
-      ${field('Kabupaten/Kota', select('j-kab', kabOptions(ref.kabupaten, r.kode_kab || '', '-- Pilih --')), { required: true })}
-      <div style="display:grid;grid-template-columns:1fr 1fr;gap:12px">
-        ${field('Tanggal Pelaksanaan', input('j-tgl', { type: 'date', value: r.tanggal || '' }), { required: true })}
-        ${field('Metode', select('j-metode', options(ref.metodePelatihan, r.metode || 'Offline')))}
-      </div>
-      ${field('Keterangan', textarea('j-ket', r.keterangan || '', { rows: 2 }))}`,
+    title: jadwal ? `Edit Jadwal — ${row.nama}` : `Isi Jadwal — ${row.nama}`,
+    bodyHtml: formJadwal(kode, jadwal),
     footHtml: `<button class="btn btn-outline" data-close>Batal</button><button class="btn btn-primary" id="j-save">Simpan</button>`,
   });
   const btn = m.foot.querySelector('#j-save');
   btn.addEventListener('click', guardSubmit(btn, async () => {
     const v = readValues(m.body, ['j-kab', 'j-tgl', 'j-metode', 'j-ket']);
+    if (v['j-tgl'] && !v['j-tgl'].startsWith(String(state.tahun))) {
+      toast(`Tanggal harus di dalam tahun ${state.tahun}.`, 'error');
+      return;
+    }
     try {
+      // Mengubah jadwal tidak mengubah laporan PDF yang sudah ada
       await api('/api/sksppi/pelatihan', { method: 'POST', body: {
-        action: editing ? 'updateJadwal' : 'addJadwal', id: r.id,
+        action: jadwal ? 'updateJadwal' : 'addJadwal', id: jadwal ? jadwal.id : undefined,
         tahun: state.tahun, kode_kab: v['j-kab'], tanggal: v['j-tgl'], metode: v['j-metode'], keterangan: v['j-ket'],
       } });
       m.close();
@@ -147,12 +179,17 @@ function openJadwalForm(ctx, row) {
   }));
 }
 
-async function removeJadwal(ctx, id) {
-  const ok = await confirmDialog('Hapus jadwal pelatihan ini?');
+async function removeRow(ctx, kode) {
+  const row = buildRows().find((x) => x.kode === kode);
+  if (!row) return;
+  const adaLaporan = !!(row.laporan && row.laporan.file_url);
+  const pesan = `Hapus jadwal ${row.nama} tahun ${state.tahun}?` + (adaLaporan ? ' Laporan PDF-nya juga akan dipindah ke Tempat Sampah Drive.' : '');
+  const ok = await confirmDialog(pesan);
   if (!ok) return;
   try {
-    await api('/api/sksppi/pelatihan', { method: 'POST', body: { action: 'deleteJadwal', id } });
-    toast('Jadwal dihapus.', 'success');
+    if (row.jadwal) await api('/api/sksppi/pelatihan', { method: 'POST', body: { action: 'deleteJadwal', id: row.jadwal.id } });
+    if (adaLaporan) await api('/api/sksppi/pelatihan', { method: 'POST', body: { action: 'hapusLaporan', tahun: state.tahun, kodeKab: kode } });
+    toast('Data dihapus.', 'success');
     await load(ctx);
   } catch (e) { toast(e.message, 'error'); }
 }

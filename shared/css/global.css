@@ -364,3 +364,7 @@ table.table.tbl-rekap td:first-child { text-align: left; }
 .pager-size label { color: var(--text-2); font-weight: 600; }
 .pager-nav { display: flex; flex-wrap: wrap; align-items: center; gap: 10px; }
 .pager-nav .btn:disabled { opacity: 0.45; cursor: not-allowed; }
+
+/* ---------- Tabel Pelatihan dan Laporan SKLNPT (Revisi #11) ---------- */
+table.table.tbl-pelatihan th { text-align: center; vertical-align: middle; }
+table.table.tbl-pelatihan td.tc { text-align: center; vertical-align: middle; }
