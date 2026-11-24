@@ -11,10 +11,16 @@ import { loadRef } from '/shared/js/refs.js';
 import { escapeHtml, formatAngka } from '/shared/js/helpers.js';
 import { options, kabOptions, filterBar, table, field, input, select, textarea, readValues, rowActions, onRowAction } from '/shared/js/forms.js';
 import { openModal, toast, confirmDialog } from '/shared/js/ui.js';
-import { exportTableToExcel } from '/shared/js/export.js';
+import { exportTableToExcel, exportRowsToExcel } from '/shared/js/export.js';
+import { kbliOptions, kbliValueFor, kbliLabel } from './klasifikasi-kbli.js';
 
 let ref = null;
-let state = { tahun: '', alokasi: null, daftar: [], kodeFilter: '', warning: null, idKosong: 0 };
+// pageSize 0 = tampilkan semua baris
+let state = { tahun: '', alokasi: null, daftar: [], kodeFilter: '', warning: null, idKosong: 0, page: 1, pageSize: 10 };
+const SIZE_OPTIONS = [{ v: '10', l: '10 baris' }, { v: '20', l: '20 baris' }, { v: '50', l: '50 baris' }, { v: 'all', l: 'Semua baris' }];
+
+// Label kolom nilai produksi mengikuti tahun sebelum tahun sampel (mis. 2026 -> "Nilai Produksi 2025")
+const labelNilai = () => `Nilai Produksi ${Number(state.tahun) - 1}`;
 
 const labelKbli = (kode, tahun) => {
   const map = Number(tahun) >= ref.tahunKbliBaruMulai ? ref.kbliLabelBaru : ref.kbliLabelLama;
@@ -44,17 +50,25 @@ export async function init(ctx) {
         <button class="btn btn-primary" id="s-add-d">Tambah Sampel</button>
         <button class="btn btn-outline" id="s-xls-d">Excel Daftar</button>`)}
       <div id="s-daftar"></div>
+      <div id="s-daftar-pager" class="pager"></div>
     </div>`;
 
-  ctx.content.querySelector('#s-tahun').addEventListener('change', (e) => { state.tahun = e.target.value; load(ctx); });
+  ctx.content.querySelector('#s-tahun').addEventListener('change', (e) => { state.tahun = e.target.value; state.page = 1; load(ctx); });
   ctx.content.querySelector('#s-refresh').addEventListener('click', () => load(ctx));
-  ctx.content.querySelector('#s-kab-d').addEventListener('change', (e) => { state.kodeFilter = e.target.value; loadDaftar(ctx); });
+  ctx.content.querySelector('#s-kab-d').addEventListener('change', (e) => { state.kodeFilter = e.target.value; state.page = 1; loadDaftar(ctx); });
   ctx.content.querySelector('#s-add-d').addEventListener('click', () => openDaftarForm(ctx, null));
   ctx.content.querySelector('#s-xls-a').addEventListener('click', () => {
     exportTableToExcel(ctx.content.querySelector('#s-alokasi-table'), `Alokasi_KBLI_SKSPPI_${state.tahun}`).catch((e) => toast(e.message, 'error'));
   });
   ctx.content.querySelector('#s-xls-d').addEventListener('click', () => {
-    exportTableToExcel(ctx.content.querySelector('#s-daftar-table'), `Daftar_Sampel_SKSPPI_${state.tahun}`).catch((e) => toast(e.message, 'error'));
+    // Excel berisi seluruh daftar sampel yang difilter (bukan hanya halaman yang tampil)
+    exportRowsToExcel(state.daftar.map((r, i) => ({
+      No: i + 1, NUS: r.nomor_urut_sampel, 'Kabupaten/Kota': r.nama_kab, 'Nama Perusahaan': r.nama_usaha,
+      'Kode KBLI': kbliLabel(r.kode_kategori_usaha, state.tahun, ref.tahunKbliBaruMulai),
+      'Kategori Lapangan Usaha': r.kategori_lapangan_usaha, 'Kegiatan Utama': r.kegiatan_utama_usaha,
+      'Tahun Berdiri': r.tahun_berdiri, [labelNilai()]: r.total_nilai_produksi_2024,
+    })), `Daftar_Sampel_SKSPPI_${state.tahun}`, 'Daftar Sampel')
+      .catch((e) => toast(e.message, 'error'));
   });
   onRowAction(ctx.content.querySelector('#s-alokasi'), { edit: (kode) => openAlokasiForm(ctx, String(kode)) });
   onRowAction(ctx.content.querySelector('#s-daftar'), {
@@ -100,7 +114,7 @@ function renderAlokasi(ctx) {
   ctx.content.querySelector('#s-alokasi').innerHTML = table([
     { label: 'Kabupaten/Kota' }, { label: 'Target' }, { label: 'Realisasi' }, ...head,
     { label: 'Total KBLI' }, { label: 'Validasi' }, { label: 'Catatan' }, { label: 'Aksi', align: 'center' },
-  ], rows, { id: 's-alokasi-table' });
+  ], rows, { id: 's-alokasi-table', cls: 'tbl-rekap' });
   ctx.content.querySelector('#s-kpi').textContent =
     `Target provinsi: ${a.totalTarget} · Realisasi (dari Daftar Sampel): ${a.totalRealisasi}`;
 }
@@ -115,18 +129,45 @@ function renderDaftar(ctx) {
       ${missingId} baris belum punya ID. <button class="btn btn-outline btn-sm" id="s-isi-id">Isi ID otomatis</button></div>`;
     alert.querySelector('#s-isi-id').addEventListener('click', () => isiId(ctx));
   }
-  const rows = state.daftar.map((r, i) => `<tr>
-    <td class="num">${i + 1}</td><td>${escapeHtml(r.nomor_urut_sampel)}</td><td>${escapeHtml(r.nama_usaha)}</td>
-    <td>${escapeHtml(r.kegiatan_utama_usaha)}</td><td>${escapeHtml(r.kode_kategori_usaha)}</td>
-    <td>${escapeHtml(r.kategori_lapangan_usaha)}</td><td>${escapeHtml(r.nama_kab)}</td>
-    <td>${escapeHtml(r.tahun_berdiri)}</td><td class="num">${formatAngka(r.total_nilai_produksi_2024)}</td>
+  // Halaman dan jumlah baris (default 10)
+  const total = state.daftar.length;
+  const size = state.pageSize;
+  const pages = size ? Math.max(1, Math.ceil(total / size)) : 1;
+  if (state.page > pages) state.page = pages;
+  const start = size ? (state.page - 1) * size : 0;
+  const pageRows = size ? state.daftar.slice(start, start + size) : state.daftar;
+
+  // Kolom rata kiri: Kabupaten/Kota, Nama Perusahaan, Kategori Lapangan Usaha, Kegiatan Utama (td-left)
+  const rows = pageRows.map((r, i) => `<tr>
+    <td>${start + i + 1}</td><td>${escapeHtml(r.nomor_urut_sampel)}</td><td class="td-left">${escapeHtml(r.nama_kab)}</td>
+    <td class="td-left">${escapeHtml(r.nama_usaha)}</td>
+    <td>${escapeHtml(kbliLabel(r.kode_kategori_usaha, state.tahun, ref.tahunKbliBaruMulai))}</td>
+    <td class="td-left">${escapeHtml(r.kategori_lapangan_usaha)}</td>
+    <td class="td-left">${escapeHtml(r.kegiatan_utama_usaha)}</td>
+    <td>${escapeHtml(r.tahun_berdiri)}</td><td>${formatAngka(r.total_nilai_produksi_2024)}</td>
     <td>${r.id ? rowActions([{ act: 'edit', label: 'Edit' }, { act: 'del', label: 'Hapus', cls: 'btn-danger' }], r.id)
       : '<span class="form-hint">isi ID dulu</span>'}</td></tr>`);
   ctx.content.querySelector('#s-daftar').innerHTML = table([
-    { label: 'No' }, { label: 'NUS' }, { label: 'Nama Usaha/Perusahaan' }, { label: 'Kegiatan Utama' },
-    { label: 'Kode KBLI' }, { label: 'Kategori Lapangan Usaha' }, { label: 'Kabupaten/Kota' },
-    { label: 'Tahun Berdiri' }, { label: 'Total Produksi 2024 (Rp)' }, { label: 'Aksi', align: 'center' },
-  ], rows, { id: 's-daftar-table', empty: 'Belum ada daftar sampel untuk tahun ini.' });
+    { label: 'No' }, { label: 'NUS' }, { label: 'Kabupaten/Kota' }, { label: 'Nama Perusahaan' },
+    { label: 'Kode KBLI' }, { label: 'Kategori Lapangan Usaha' }, { label: 'Kegiatan Utama' },
+    { label: 'Tahun Berdiri' }, { label: labelNilai() }, { label: 'Aksi' },
+  ], rows, { id: 's-daftar-table', cls: 'tbl-monitoring', empty: 'Belum ada daftar sampel untuk tahun ini.' });
+
+  const sizeOpts = SIZE_OPTIONS.map((o) => `<option value="${o.v}"${(o.v === 'all' ? 0 : Number(o.v)) === size ? ' selected' : ''}>${o.l}</option>`).join('');
+  ctx.content.querySelector('#s-daftar-pager').innerHTML = `
+    <div class="pager-size"><label for="s-size-d">Tampilkan</label><select class="form-select" id="s-size-d" style="width:auto">${sizeOpts}</select></div>
+    <div class="pager-nav">
+      <button class="btn btn-outline btn-sm" id="s-prev-d" ${state.page <= 1 || !size ? 'disabled' : ''}>‹ Sebelumnya</button>
+      <span class="form-hint">Halaman ${size ? state.page : 1} dari ${pages} · ${formatAngka(total)} data</span>
+      <button class="btn btn-outline btn-sm" id="s-next-d" ${!size || state.page >= pages ? 'disabled' : ''}>Berikutnya ›</button>
+    </div>`;
+  ctx.content.querySelector('#s-size-d').addEventListener('change', (e) => {
+    state.pageSize = e.target.value === 'all' ? 0 : Number(e.target.value);
+    state.page = 1;
+    renderDaftar(ctx);
+  });
+  ctx.content.querySelector('#s-prev-d').addEventListener('click', () => { state.page -= 1; renderDaftar(ctx); });
+  ctx.content.querySelector('#s-next-d').addEventListener('click', () => { state.page += 1; renderDaftar(ctx); });
 }
 
 async function isiId(ctx) {
@@ -186,6 +227,18 @@ function openAlokasiForm(ctx, kode) {
 function openDaftarForm(ctx, row) {
   const editing = !!row;
   const r = row || {};
+  // Klasifikasi mengikuti tahun sampel (saat edit: tahun pada baris itu)
+  const tahunSampel = r.tahun_survei || state.tahun;
+  const kodeTerpilih = kbliValueFor(r.kode_kategori_usaha, tahunSampel, ref.tahunKbliBaruMulai);
+  const kbliList = kbliOptions(tahunSampel, ref.tahunKbliBaruMulai);
+  // Kode lama yang tidak ada di daftar tahun ini tetap ditampilkan agar tidak hilang saat disimpan
+  if (kodeTerpilih && !kbliList.some((o) => o.value === kodeTerpilih)) {
+    kbliList.push({ value: kodeTerpilih, label: `${kodeTerpilih} (kode lama)` });
+  }
+  const kbliOpsHtml = options(kbliList, kodeTerpilih, {
+    label: (o) => o.label, value: (o) => o.value, placeholder: '-- Pilih klasifikasi --',
+  });
+  const labelNilaiForm = `Nilai Produksi ${Number(tahunSampel) - 1} (Rp)`;
   const m = openModal({
     title: editing ? 'Edit Sampel Perusahaan' : 'Tambah Sampel Perusahaan',
     bodyHtml: `
@@ -197,8 +250,8 @@ function openDaftarForm(ctx, row) {
       ${field('Nama Usaha/Perusahaan', input('d-nama', { value: r.nama_usaha || '' }), { required: true })}
       ${field('Kegiatan Utama Usaha', textarea('d-kegiatan', r.kegiatan_utama_usaha || '', { rows: 2 }))}
       <div style="display:grid;grid-template-columns:1fr 1fr;gap:12px">
-        ${field('Kode Kategori Usaha', input('d-kode', { value: r.kode_kategori_usaha || '', placeholder: 'contoh: C' }), { hint: 'Huruf KBLI (A–V)' })}
-        ${field('Total Nilai Produksi 2024 (Rp)', input('d-nilai', { type: 'number', min: 0, value: r.total_nilai_produksi_2024 || 0 }))}
+        ${field('Kode KBLI (Kategori Usaha)', select('d-kode', kbliOpsHtml), { hint: `Klasifikasi tahun ${tahunSampel}` })}
+        ${field(labelNilaiForm, input('d-nilai', { type: 'number', min: 0, value: r.total_nilai_produksi_2024 || 0 }))}
       </div>
       ${field('Kategori Lapangan Usaha (KBLI)', input('d-kategori', { value: r.kategori_lapangan_usaha || '' }))}`,
     footHtml: `<button class="btn btn-outline" data-close>Batal</button><button class="btn btn-primary" id="d-save">Simpan</button>`,
