@@ -44,7 +44,8 @@ const JSPDF_URL = 'https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.
 
 // Ekspor elemen (kartu tabel) ke PDF satu halaman.
 // Elemen difoto sekali, lalu dipaskan ke satu halaman A3 landscape (tidak terpotong ke halaman lain).
-export async function exportElementToPdf(el, filename) {
+// opsi.fitWidth: lebarkan area foto sampai seluruh tabel (termasuk kolom paling kanan) ikut terfoto.
+export async function exportElementToPdf(el, filename, { fitWidth = false } = {}) {
   if (!el) throw new Error('Elemen untuk PDF tidak ditemukan.');
   await Promise.all([loadScript(HTML2CANVAS_URL), loadScript(JSPDF_URL)]);
 
@@ -52,13 +53,19 @@ export async function exportElementToPdf(el, filename) {
   const wraps = [...el.querySelectorAll('.table-wrap')];
   const prevOverflow = wraps.map((w) => w.style.overflow);
   wraps.forEach((w) => { w.style.overflow = 'visible'; });
+  const prevWidth = el.style.width;
+  let fullW = el.scrollWidth;
+  if (fitWidth) {
+    el.querySelectorAll('table').forEach((t) => { fullW = Math.max(fullW, t.scrollWidth + 40); });
+    el.style.width = `${fullW}px`;
+  }
   try {
     const canvas = await window.html2canvas(el, {
       scale: 2,
       backgroundColor: '#FFFFFF',
       useCORS: true,
       logging: false,
-      windowWidth: el.scrollWidth + 40,
+      windowWidth: fullW + 40,
     });
     const { jsPDF } = window.jspdf;
     const pdf = new jsPDF({ orientation: 'landscape', unit: 'mm', format: 'a3' });
@@ -75,5 +82,6 @@ export async function exportElementToPdf(el, filename) {
     pdf.save(`${filename}.pdf`);
   } finally {
     wraps.forEach((w, i) => { w.style.overflow = prevOverflow[i]; });
+    el.style.width = prevWidth;
   }
 }

@@ -70,7 +70,7 @@ export async function init(ctx) {
       .catch((e) => toast(e.message, 'error'));
   });
   ctx.content.querySelector('#dash-pdf').addEventListener('click', () => {
-    exportElementToPdf(ctx.content.querySelector('#dash-table-card'), `Monitoring_SKLNPT_${state.tahun}_${state.triwulan}`)
+    exportElementToPdf(ctx.content.querySelector('#dash-table-card'), `Monitoring_SKLNPT_${state.tahun}_${state.triwulan}`, { fitWidth: true })
       .catch((e) => toast(e.message, 'error'));
   });
 
@@ -133,7 +133,8 @@ function renderStats(ctx) {
 
 function renderTable(ctx) {
   const p = state.periode || {};
-  const subHead = (judul, sub) => `${judul}<br><small style="font-weight:500">(${escapeHtml(sub || '')})</small>`;
+  // Baris tanggal hanya berisi rentang periode, mis. "(15–30 November 2026)"
+  const rentang = (sub) => (sub ? `<small style="font-weight:500">(${escapeHtml(sub)})</small>` : '');
   const th = (html, attrs = '') => `<th ${attrs} style="text-align:center;vertical-align:middle">${html}</th>`;
   const thead = `<thead>
     <tr>
@@ -146,9 +147,9 @@ function renderTable(ctx) {
       ${th('Aksi', 'rowspan="3"')}
     </tr>
     <tr>
-      ${th(subHead('Tanggal Pencacahan', periodeLabel(p.pencacahan, state.tahun)), 'colspan="3"')}
-      ${th(subHead('Tanggal Pengolahan', periodeLabel(p.pengolahan, state.tahun)), 'colspan="3"')}
-      ${th(subHead('Tanggal Fenomena', periodeLabel(p.fenomena, state.tahun)), 'colspan="3"')}
+      ${th(rentang(periodeLabel(p.pencacahan, state.tahun)), 'colspan="3"')}
+      ${th(rentang(periodeLabel(p.pengolahan, state.tahun)), 'colspan="3"')}
+      ${th(rentang(periodeLabel(p.fenomena, state.tahun)), 'colspan="3"')}
     </tr>
     <tr>
       ${th('Realisasi')}${th('Target')}${th('%')}
