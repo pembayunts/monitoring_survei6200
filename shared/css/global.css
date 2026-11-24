@@ -215,9 +215,15 @@ table.table.tbl-monitoring td { text-align: center; vertical-align: middle; }
 table.table.tbl-monitoring td.td-left { text-align: left; }
 table.table.tbl-monitoring td.num { text-align: center; font-variant-numeric: tabular-nums; }
 
-/* Card peta: dua card selalu sejajar dan sama tinggi */
-.grid-2 > .map-card { display: flex; flex-direction: column; }
-.map-card .map-box { flex: 1 1 auto; height: 340px; min-height: 340px; }
+/* Card peta: dua card selalu sejajar, sama tinggi, dan sama lebar.
+   .card + .card di luar grid memberi margin 16px; di dalam grid margin itu dihapus
+   agar bagian atas kedua card sejajar. */
+.grid-2 { align-items: stretch; }
+.grid-2 > .card + .card { margin-top: 0; }
+.grid-2 > .map-card { display: flex; flex-direction: column; min-width: 0; margin: 0; padding: 20px; }
+.grid-2 > .map-card > .card-title { flex: 0 0 auto; margin-bottom: 12px; }
+.map-card .map-box { flex: 0 0 340px; height: 340px; min-height: 340px; width: 100%; }
+.map-card .map-legend { flex: 0 0 auto; margin-top: 10px; min-height: 18px; }
 
 .badge {
   display: inline-block; padding: 2px 9px; border-radius: 999px;
@@ -338,5 +344,5 @@ table.table.tbl-monitoring td.num { text-align: center; font-variant-numeric: ta
 .map-error { height: 100%; display: flex; align-items: center; justify-content: center; padding: 16px; text-align: center; color: var(--danger); font-size: 13px; }
 @media (max-width: 760px) {
   .map-box { height: 280px; }
-  .map-card .map-box { height: 280px; min-height: 280px; }
+  .map-card .map-box { flex-basis: 280px; height: 280px; min-height: 280px; }
 }
