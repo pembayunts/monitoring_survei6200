@@ -223,3 +223,9 @@
 .page-loader.is-reduced .ld-screen { animation: ld-soft 3.2s ease-in-out infinite; }
 .page-loader.is-reduced .ld-dots span { animation-duration: 2s; }
 @keyframes ld-soft { 0%, 100% { opacity: 0.85; } 50% { opacity: 1; } }
+
+/* Warna isi bingkai monitor dan kartu statistik */
+.ld-frame { fill: var(--ld-frame); }
+.ld-card { fill: var(--ld-card-fill); }
+.page-loader { --ld-card-fill: #CBD5E1; }
+[data-theme="dark"] .page-loader { --ld-card-fill: #33415C; }
