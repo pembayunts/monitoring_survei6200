@@ -1,0 +1,316 @@
+{
+  "_catatan": "Konfigurasi SKLNPT. Nama sheet, kab/kota, dan target sampel. JANGAN ubah nama sheet atau kolom di sini tanpa mengubah spreadsheet asli.",
+  "key": "sklnpt",
+  "judul": "Dashboard Monitoring SKLNPT",
+  "subjudul": "Survei Khusus Lembaga Nonprofit yang Melayani Rumah Tangga",
+  "spreadsheetId": "1YilsTC7w61k1UB5j3xf4_YrWkYcvwdW8",
+  "envSpreadsheet": "SKLNPT_SPREADSHEET_URL",
+  "envDriveFolder": "SKLNPT_DRIVE_FOLDER_URL",
+  "sheets": {
+    "monitoring": "Monitoring",
+    "sampel": "Sampel",
+    "pelatihan": "Pelatihan",
+    "admin": "Admin",
+    "anomaliProvinsi": "Anomali_Provinsi",
+    "anomaliPusat": "Anomali_Pusat",
+    "fenomena": "Fenomena",
+    "administrasi": "Arsip_Administrasi"
+  },
+  "kabupaten": [
+    {
+      "kode": "6200",
+      "nama": "Provinsi Kalimantan Tengah"
+    },
+    {
+      "kode": "6201",
+      "nama": "Kotawaringin Barat"
+    },
+    {
+      "kode": "6202",
+      "nama": "Kotawaringin Timur"
+    },
+    {
+      "kode": "6203",
+      "nama": "Kapuas"
+    },
+    {
+      "kode": "6204",
+      "nama": "Barito Selatan"
+    },
+    {
+      "kode": "6205",
+      "nama": "Barito Utara"
+    },
+    {
+      "kode": "6206",
+      "nama": "Sukamara"
+    },
+    {
+      "kode": "6207",
+      "nama": "Lamandau"
+    },
+    {
+      "kode": "6208",
+      "nama": "Seruyan"
+    },
+    {
+      "kode": "6209",
+      "nama": "Katingan"
+    },
+    {
+      "kode": "6210",
+      "nama": "Pulang Pisau"
+    },
+    {
+      "kode": "6211",
+      "nama": "Gunung Mas"
+    },
+    {
+      "kode": "6212",
+      "nama": "Barito Timur"
+    },
+    {
+      "kode": "6213",
+      "nama": "Murung Raya"
+    },
+    {
+      "kode": "6271",
+      "nama": "Kota Palangka Raya"
+    }
+  ],
+  "periodePencacahan": {
+    "Triwulan I": {
+      "pencacahan": "1–15 April",
+      "pengolahan": "1–15 April",
+      "fenomena": "1–17 April"
+    },
+    "Triwulan II": {
+      "pencacahan": "1–15 Juli",
+      "pengolahan": "1–15 Juli",
+      "fenomena": "1–17 Juli"
+    },
+    "Triwulan III": {
+      "pencacahan": "1–15 Oktober",
+      "pengolahan": "1–15 Oktober",
+      "fenomena": "1–17 Oktober"
+    },
+    "Triwulan IV": {
+      "pencacahan": "1–15 Desember",
+      "pengolahan": "1–15 Desember",
+      "fenomena": "1–17 Desember"
+    }
+  },
+  "periodeOverride": {
+    "2026": {
+      "Tambahan": {
+        "pencacahan": "15–30 November",
+        "pengolahan": "15–30 November",
+        "fenomena": "15 November–2 Desember"
+      },
+      "Triwulan IV": {
+        "pencacahan": "1–15 Januari 2027",
+        "pengolahan": "1–15 Januari 2027",
+        "fenomena": "1–17 Januari 2027"
+      }
+    }
+  },
+  "sampelTargetKab": {
+    "Organisasi Kemasyarakatan": 2,
+    "Organisasi Sosial": 1,
+    "Organisasi Profesi dan Serikat Buruh": 1,
+    "Organisasi Kebudayaan, Olahraga, dan Rekreasi": 1,
+    "Partai Politik": 2,
+    "Lembaga Keagamaan": 3
+  },
+  "sampelTargetProvinsi": {
+    "Organisasi Kemasyarakatan": 28,
+    "Organisasi Sosial": 14,
+    "Organisasi Profesi dan Serikat Buruh": 14,
+    "Organisasi Kebudayaan, Olahraga, dan Rekreasi": 14,
+    "Partai Politik": 28,
+    "Lembaga Keagamaan": 42
+  },
+  "kodeAnomali": [
+    {
+      "kode": "A01",
+      "penjelasan": "Diduga sampel bukan LNPRT (Cth: RT, RW, Rukun Tetangga, Rukun Warga)"
+    },
+    {
+      "kode": "A02",
+      "penjelasan": "Diduga salah satuan, periksa rata-rata gaji, biaya listrik, dan biaya air"
+    },
+    {
+      "kode": "A03",
+      "penjelasan": "Diduga kode lembaga tidak sesuai (partai kode bukan parpol atau Gereja/masjid/pura tapi bkn keagamaan)"
+    },
+    {
+      "kode": "A04",
+      "penjelasan": "Partai politik tapi kegiatannya bukan parpol"
+    },
+    {
+      "kode": "A05",
+      "penjelasan": "Partai politik tapi tidak terdaftar di pemerintah"
+    },
+    {
+      "kode": "A06",
+      "penjelasan": "PPh dibayar lembaga tapi tidak terdaftar di pemerintah"
+    },
+    {
+      "kode": "A07",
+      "penjelasan": "Bukan partai politik atau ormas tapi melakukan kampanye"
+    },
+    {
+      "kode": "A08",
+      "penjelasan": "Biaya khusus lembaga lebih besar dari total biaya layanan"
+    },
+    {
+      "kode": "A09",
+      "penjelasan": "Biaya listrik kosong (belum diimputasi)"
+    },
+    {
+      "kode": "A10",
+      "penjelasan": "Biaya internet kosong (belum diimputasi)"
+    },
+    {
+      "kode": "A11",
+      "penjelasan": "Tidak ada pengeluaran BBM padahal memiliki kendaraan"
+    },
+    {
+      "kode": "A12",
+      "penjelasan": "Panti tapi beras atau bahan makanan atau makanan jadi kosong"
+    },
+    {
+      "kode": "A13",
+      "penjelasan": "Kegiatan utama rekreasi tapi tidak ada biaya rekreasi"
+    },
+    {
+      "kode": "A14",
+      "penjelasan": "Kegiatan pendidikan tapi jasa pendidikan kosong"
+    },
+    {
+      "kode": "A15",
+      "penjelasan": "Kurban tapi kurang dari 500rb? Cek kembali harga hewan kurbannya"
+    },
+    {
+      "kode": "A16",
+      "penjelasan": "Tidak ada isian biaya sewa/bebas sewa gedung/bangunan, padahal tidak memiliki aset gedung/bangunan"
+    },
+    {
+      "kode": "A17",
+      "penjelasan": "Bebas sewa bangunan blok 4a tidak sama dengan Blok VI.A R.6 (7)"
+    },
+    {
+      "kode": "A18",
+      "penjelasan": "Kompensasi sosial > 25% upah gaji, pastikan tidak ada honor/bonus/tunjangan berupa uang/barang yang masuk"
+    },
+    {
+      "kode": "A19",
+      "penjelasan": "Kompensasi tenaga kerja dibagi tenaga kerja tetap < 100rb per bulan"
+    },
+    {
+      "kode": "A20",
+      "penjelasan": "Ada biaya penyusutan padahal tidak memiliki aset dan tidak ada pelepasan aset"
+    },
+    {
+      "kode": "A21",
+      "penjelasan": "Keuntungan pada blok IV B bernilai minus, pastikan kembali"
+    },
+    {
+      "kode": "A22",
+      "penjelasan": "Memiliki tabungan tapi tidak ada bunga simpanan"
+    },
+    {
+      "kode": "A23",
+      "penjelasan": "NUS kosong atau '0'"
+    },
+    {
+      "kode": "A24",
+      "penjelasan": "Ada penerimaan dari sewa lahan padahal tidak memiliki lahan dan tidak ada pelepasan lahan"
+    },
+    {
+      "kode": "A25",
+      "penjelasan": "Tidak ada sumbangan uang masuk baik operasional maupun untuk modal"
+    },
+    {
+      "kode": "A26",
+      "penjelasan": "Posisi akhir aset pada blok VII A lebih kecil dari selisih perubahan aset"
+    },
+    {
+      "kode": "A27",
+      "penjelasan": "Posisi akhir aset pada blok VII B lebih kecil dari selisih perubahan aset"
+    },
+    {
+      "kode": "A28",
+      "penjelasan": "Posisi akhir uang tunai lebih kecil dari perubahan uang tunai"
+    },
+    {
+      "kode": "A29",
+      "penjelasan": "Posisi akhir tabungan lebih kecil dari menabung dikurangi pengambilan tabungan"
+    },
+    {
+      "kode": "A30",
+      "penjelasan": "Posisi akhir deposito lebih kecil dari menyimpan dana di deposito berjangka dikurangi penarikan deposito berjangka"
+    },
+    {
+      "kode": "A31",
+      "penjelasan": "Posisi akhir piutang lebih kecil dari Meminjamkan uang dikurangi Menerima pembayaran piutang"
+    },
+    {
+      "kode": "A32",
+      "penjelasan": "Posisi akhir surat berharga lebih kecil dari Membeli surat berharga (obligasi dsj) dikurangi Menjual surat berharga (obligasi dsj)"
+    },
+    {
+      "kode": "A33",
+      "penjelasan": "Posisi akhir saham / penyertaan modal kurang dari Membeli saham (penyertaan modal usaha) dikurangi Menjual saham (menarik penyertaan modal usaha)"
+    },
+    {
+      "kode": "A34",
+      "penjelasan": "Posisi akhir mengkreditkan barang kurang dari memberikan kredit dikurangi menerima pembayaran kredit"
+    },
+    {
+      "kode": "A35",
+      "penjelasan": "Posisi akhir pinjaman kurang dari meminjam uang dikurangi membayar hutang"
+    },
+    {
+      "kode": "A36",
+      "penjelasan": "Posisi akhir nilai barang gadaian belum dibayar/ditebus kurang dari menerima pembayaran kredit barang dikurangi menebus barang gadaian"
+    },
+    {
+      "kode": "A37",
+      "penjelasan": "Posisi akhir kredit barang kurang dari kredi barang dikurangi membayar kredit barang"
+    }
+  ],
+  "jenisLembaga": [
+    "Organisasi Kemasyarakatan",
+    "Organisasi Sosial",
+    "Organisasi Profesi dan Serikat Buruh",
+    "Organisasi Kebudayaan, Olahraga, dan Rekreasi",
+    "Partai Politik",
+    "Lembaga Keagamaan"
+  ],
+  "statusSampel": [
+    "Aktif",
+    "Pengganti"
+  ],
+  "statusTindakLanjut": [
+    "Belum ditindaklanjuti",
+    "Proses",
+    "Selesai"
+  ],
+  "kategoriArsip": [
+    "Surat Masuk",
+    "Materi Pelatihan",
+    "Pedoman / Juknis",
+    "Lainnya"
+  ],
+  "triwulan": [
+    "Triwulan I",
+    "Triwulan II",
+    "Triwulan III",
+    "Triwulan IV"
+  ],
+  "metodePelatihan": [
+    "Offline",
+    "Online"
+  ]
+}

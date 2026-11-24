@@ -1,0 +1,18 @@
+# Dependensi
+node_modules/
+
+# Environment & rahasia (JANGAN di-commit)
+.env
+.env.local
+.env.*.local
+
+# Vercel
+.vercel/
+
+# Sistem operasi & editor
+.DS_Store
+Thumbs.db
+.vscode/
+
+# Folder bersarang milik repositori lain (dibiarkan apa adanya)
+/6. Monitoring Survei Gabungan/

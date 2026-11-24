@@ -1,0 +1,261 @@
+{
+  "_catatan": "Konfigurasi SKSPPI. Nama sheet, kab/kota, dan kolom KBLI. JANGAN ubah nama sheet atau kolom di sini tanpa mengubah spreadsheet asli.",
+  "key": "sksppi",
+  "judul": "Dashboard Monitoring SKSPPI",
+  "subjudul": "Survei Khusus Studi Penyusunan Perubahan Inventori",
+  "spreadsheetId": "1X4SwCKEUNljau1sVCGyGZVGBrDQf7hea",
+  "envSpreadsheet": "SKSPPI_SPREADSHEET_URL",
+  "envDriveFolder": "SKSPPI_DRIVE_FOLDER_URL",
+  "sheets": {
+    "monitoring": "Monitoring",
+    "sampel": "Sampel",
+    "daftarSampel": "Daftar_Sampel",
+    "pelatihan": "Pelatihan",
+    "jadwalPelatihan": "Jadwal_Pelatihan",
+    "laporanPelatihan": "Laporan_Pelatihan",
+    "admin": "Admin",
+    "anomali": "Anomali",
+    "fenomena": "Fenomena",
+    "administrasi": "Arsip_Administrasi",
+    "refKBLI": "Referensi KBLI",
+    "refKabupaten": "Referensi Kabupaten"
+  },
+  "kabupaten": [
+    {
+      "kode": "6201",
+      "nama": "Kotawaringin Barat"
+    },
+    {
+      "kode": "6202",
+      "nama": "Kotawaringin Timur"
+    },
+    {
+      "kode": "6203",
+      "nama": "Kapuas"
+    },
+    {
+      "kode": "6204",
+      "nama": "Barito Selatan"
+    },
+    {
+      "kode": "6205",
+      "nama": "Barito Utara"
+    },
+    {
+      "kode": "6206",
+      "nama": "Sukamara"
+    },
+    {
+      "kode": "6207",
+      "nama": "Lamandau"
+    },
+    {
+      "kode": "6208",
+      "nama": "Seruyan"
+    },
+    {
+      "kode": "6209",
+      "nama": "Katingan"
+    },
+    {
+      "kode": "6210",
+      "nama": "Pulang Pisau"
+    },
+    {
+      "kode": "6211",
+      "nama": "Gunung Mas"
+    },
+    {
+      "kode": "6212",
+      "nama": "Barito Timur"
+    },
+    {
+      "kode": "6213",
+      "nama": "Murung Raya"
+    },
+    {
+      "kode": "6271",
+      "nama": "Kota Palangka Raya"
+    }
+  ],
+  "kbli": [
+    {
+      "kode": "A",
+      "nama": "Pertanian, Kehutanan, dan Perikanan"
+    },
+    {
+      "kode": "B",
+      "nama": "Pertambangan dan Penggalian"
+    },
+    {
+      "kode": "C",
+      "nama": "Industri Pengolahan"
+    },
+    {
+      "kode": "D",
+      "nama": "Pengadaan Listrik dan Gas"
+    },
+    {
+      "kode": "E",
+      "nama": "Pengadaan Air, Pengelolaan Sampah, Limbah dan Daur Ulang"
+    },
+    {
+      "kode": "F",
+      "nama": "Konstruksi"
+    },
+    {
+      "kode": "G",
+      "nama": "Perdagangan Besar dan Eceran; Reparasi Mobil dan Sepeda Motor"
+    },
+    {
+      "kode": "H",
+      "nama": "Transportasi dan Pergudangan"
+    },
+    {
+      "kode": "I",
+      "nama": "Penyediaan Akomodasi dan Makan Minum"
+    },
+    {
+      "kode": "J",
+      "nama": "Informasi dan Komunikasi"
+    },
+    {
+      "kode": "K",
+      "nama": "Jasa Keuangan dan Asuransi"
+    },
+    {
+      "kode": "L",
+      "nama": "Real Estate"
+    },
+    {
+      "kode": "M,N",
+      "nama": "Jasa Perusahaan"
+    },
+    {
+      "kode": "O",
+      "nama": "Administrasi Pemerintahan, Pertahanan dan Jaminan Sosial Wajib"
+    },
+    {
+      "kode": "P",
+      "nama": "Jasa Pendidikan"
+    },
+    {
+      "kode": "Q",
+      "nama": "Jasa Kesehatan dan Kegiatan Sosial"
+    },
+    {
+      "kode": "R,S,T,U",
+      "nama": "Jasa Lainnya"
+    }
+  ],
+  "kolomKbliLama": [
+    "A",
+    "B",
+    "C",
+    "D",
+    "E",
+    "F",
+    "G",
+    "H",
+    "I",
+    "J",
+    "K",
+    "L",
+    "M,N",
+    "O",
+    "P",
+    "Q",
+    "R,S,T,U"
+  ],
+  "kolomKbliBaru": [
+    "A",
+    "B",
+    "C",
+    "D",
+    "E",
+    "F",
+    "G",
+    "H",
+    "I",
+    "J",
+    "K",
+    "L",
+    "M",
+    "N",
+    "O",
+    "P",
+    "Q",
+    "R",
+    "S",
+    "T,U,V"
+  ],
+  "tahunKbliBaruMulai": 2026,
+  "kbliLabelLama": {
+    "A": "Pertanian",
+    "B": "Pertambangan",
+    "C": "Ind. Pengolahan",
+    "D": "Listrik & Gas",
+    "E": "Air & Limbah",
+    "F": "Konstruksi",
+    "G": "Perdagangan",
+    "H": "Transportasi",
+    "I": "Akomodasi",
+    "J": "Informasi",
+    "K": "Jasa Keuangan",
+    "L": "Real Estate",
+    "M,N": "Jasa Perusahaan",
+    "O": "Adm. Pemerintahan",
+    "P": "Pendidikan",
+    "Q": "Kes. & Sosial",
+    "R,S,T,U": "Jasa Lainnya"
+  },
+  "kbliLabelBaru": {
+    "A": "Pertanian",
+    "B": "Pertambangan",
+    "C": "Industri",
+    "D": "Listrik & Gas",
+    "E": "Air & Limbah",
+    "F": "Konstruksi",
+    "G": "Perdagangan",
+    "H": "Transportasi",
+    "I": "Akomodasi",
+    "J": "Media & Konten",
+    "K": "Telekomunikasi & IT",
+    "L": "Jasa Keuangan",
+    "M": "Real Estate",
+    "N": "Profesional & Ilmiah",
+    "O": "Adm. & Penunjang Usaha",
+    "P": "Adm. Pemerintahan",
+    "Q": "Pendidikan",
+    "R": "Kesehatan & Sosial",
+    "S": "Kesenian & Olahraga",
+    "T,U,V": "Jasa Lainnya"
+  },
+  "statusAnomali": [
+    "Belum",
+    "Selesai"
+  ],
+  "materiAnomali": [
+    "BLOK I",
+    "BLOK II",
+    "BLOK III",
+    "BLOK IV",
+    "BLOK V",
+    "BLOK VI",
+    "BLOK VII",
+    "BLOK VIII",
+    "BLOK IX",
+    "BLOK X"
+  ],
+  "kategoriArsip": [
+    "Surat Masuk",
+    "Surat Keluar",
+    "Materi Pelatihan",
+    "Pedoman / Juknis",
+    "Lainnya"
+  ],
+  "metodePelatihan": [
+    "Offline",
+    "Online"
+  ]
+}

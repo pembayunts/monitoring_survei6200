@@ -1,0 +1,59 @@
+// ============================================================
+// api/shared/drive-client.js
+// Upload dan hapus file di Google Drive.
+// Memakai OAuth akun pemilik folder (service account tidak punya
+// kuota di My Drive — lihat audit R1 dan rancangan bagian 6).
+// Link folder diambil dari environment variable, jadi bisa diganti
+// kapan saja (lalu redeploy).
+// ============================================================
+import { google } from 'googleapis';
+import { Readable } from 'node:stream';
+import { parseGoogleId } from './ids.js';
+import { getDashboardConfig } from './config.js';
+import { AppError } from './http.js';
+
+let driveApi = null;
+function getDriveApi() {
+  if (driveApi) return driveApi;
+  const clientId = process.env.OAUTH_CLIENT_ID;
+  const clientSecret = process.env.OAUTH_CLIENT_SECRET;
+  const refreshToken = process.env.OAUTH_REFRESH_TOKEN;
+  if (!clientId || !clientSecret || !refreshToken) {
+    throw new AppError(500, 'Kredensial Google Drive belum diatur (OAUTH_CLIENT_ID / OAUTH_CLIENT_SECRET / OAUTH_REFRESH_TOKEN).');
+  }
+  const oauth = new google.auth.OAuth2(clientId, clientSecret);
+  oauth.setCredentials({ refresh_token: refreshToken });
+  driveApi = google.drive({ version: 'v3', auth: oauth });
+  return driveApi;
+}
+
+export function driveFolderIdFor(key) {
+  const cfg = getDashboardConfig(key);
+  return parseGoogleId(process.env[cfg.envDriveFolder], 'folder');
+}
+
+// Simpan file PDF/Excel ke folder dashboard. Kembalikan id dan link.
+export async function uploadFile(key, { name, mimeType, buffer }) {
+  const drive = getDriveApi();
+  const res = await drive.files.create({
+    requestBody: { name, parents: [driveFolderIdFor(key)] },
+    media: { mimeType, body: Readable.from(buffer) },
+    fields: 'id, webViewLink',
+  });
+  return {
+    fileId: res.data.id,
+    url: res.data.webViewLink || `https://drive.google.com/file/d/${res.data.id}/view`,
+  };
+}
+
+// Pindahkan file ke Tempat Sampah (tidak dihapus permanen, sama dengan setTrashed di GAS).
+export async function trashFile(fileId) {
+  const drive = getDriveApi();
+  await drive.files.update({ fileId, requestBody: { trashed: true } });
+}
+
+// Ambil ID file dari link Drive (contoh: https://drive.google.com/file/d/<ID>/view).
+export function fileIdFromUrl(url) {
+  const m = String(url || '').match(/[-\w]{25,}/);
+  return m ? m[0] : null;
+}

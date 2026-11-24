@@ -1,0 +1,90 @@
+// ============================================================
+// sksppi/js/administrasi.js — Menu 6: Administrasi SKSPPI
+// Mengikuti loadAdministrasi, saveAdministrasi, deleteAdministrasiById
+// di versi GAS. File PDF disimpan ke Google Drive.
+// ============================================================
+import { api, guardSubmit } from '/shared/js/api-client.js';
+import { loadRef } from '/shared/js/refs.js';
+import { escapeHtml } from '/shared/js/helpers.js';
+import { options, filterBar, table, field, input, select, textarea, readValues, rowActions, onRowAction } from '/shared/js/forms.js';
+import { openModal, toast, confirmDialog } from '/shared/js/ui.js';
+import { validatePdf, readAsDataUrl } from '/shared/js/files.js';
+
+let ref = null;
+let state = { tahun: '', rows: [] };
+
+export async function init(ctx) {
+  ref = await loadRef('sksppi');
+  state.tahun = ref.tahunOptions[0];
+  ctx.content.innerHTML = `
+    <div class="page-head"><h1>Arsip Administrasi SKSPPI</h1><p>Upload dan penyimpanan dokumen, surat, dan materi (PDF)</p></div>
+    ${filterBar(`
+      <label class="form-label" style="margin:0">Tahun:</label>
+      <select class="form-select" id="adm-tahun" style="width:130px">${options(ref.tahunOptions, state.tahun)}</select>
+      <button class="btn btn-primary" id="adm-add">+ Upload Arsip Baru</button>
+      <button class="btn btn-outline" id="adm-refresh">Refresh</button>`)}
+    <div class="card"><div class="card-title">Daftar Arsip</div><div id="adm-table"></div></div>`;
+
+  ctx.content.querySelector('#adm-tahun').addEventListener('change', (e) => { state.tahun = e.target.value; load(ctx); });
+  ctx.content.querySelector('#adm-refresh').addEventListener('click', () => load(ctx));
+  ctx.content.querySelector('#adm-add').addEventListener('click', () => openForm(ctx));
+  onRowAction(ctx.content.querySelector('#adm-table'), { del: (id) => removeRow(ctx, String(id)) });
+  await load(ctx);
+}
+
+async function load(ctx) {
+  try {
+    const res = await api('/api/sksppi/administrasi', { query: { tahun: state.tahun } });
+    state.rows = res.data;
+    const rows = state.rows.map((r, i) => `<tr>
+      <td class="num">${i + 1}</td><td>${escapeHtml(r.tahun)}</td><td>${escapeHtml(r.judul)}</td>
+      <td>${escapeHtml(r.kategori)}</td><td>${escapeHtml(r.keterangan)}</td>
+      <td>${escapeHtml((r.updated_at || '').slice(0, 10))}</td>
+      <td>${r.file_url ? `<a href="${escapeHtml(r.file_url)}" target="_blank" rel="noopener">Buka PDF</a>` : '—'}</td>
+      <td>${r.id ? rowActions([{ act: 'del', label: 'Hapus', cls: 'btn-danger' }], r.id) : ''}</td></tr>`);
+    ctx.content.querySelector('#adm-table').innerHTML = table([
+      { label: 'No' }, { label: 'Tahun' }, { label: 'Judul' }, { label: 'Kategori' }, { label: 'Keterangan' },
+      { label: 'Tanggal Upload' }, { label: 'File (PDF)' }, { label: 'Aksi', align: 'center' },
+    ], rows, { empty: 'Belum ada arsip untuk tahun ini.' });
+  } catch (e) { toast(`Gagal memuat arsip: ${e.message}`, 'error'); }
+}
+
+function openForm(ctx) {
+  const m = openModal({
+    title: 'Upload Arsip Baru',
+    bodyHtml: `
+      ${field('Tahun', select('f-tahun', options(ref.tahunOptions, state.tahun)), { required: true })}
+      ${field('Judul Surat / Materi', input('f-judul', { placeholder: 'Masukkan judul arsip' }), { required: true })}
+      ${field('Kategori', select('f-kat', options(ref.kategoriArsip, ref.kategoriArsip[0])), { required: true })}
+      ${field('Keterangan Tambahan', textarea('f-ket', '', { rows: 2 }))}
+      ${field('File Arsip (PDF)', '<input type="file" id="f-file" class="form-control" accept="application/pdf">', { hint: 'Hanya .pdf, maksimal 4 MB', required: true })}`,
+    footHtml: `<button class="btn btn-outline" data-close>Batal</button><button class="btn btn-primary" id="f-save">Upload &amp; Simpan</button>`,
+  });
+  const btn = m.foot.querySelector('#f-save');
+  btn.addEventListener('click', guardSubmit(btn, async () => {
+    const v = readValues(m.body, ['f-tahun', 'f-judul', 'f-kat', 'f-ket']);
+    const file = m.body.querySelector('#f-file').files[0];
+    try {
+      if (!v['f-judul']) throw new Error('Judul arsip wajib diisi.');
+      validatePdf(file);
+      const base64 = await readAsDataUrl(file);
+      await api('/api/sksppi/administrasi', { method: 'POST', body: {
+        action: 'upload', tahun: v['f-tahun'], judul: v['f-judul'], kategori: v['f-kat'],
+        keterangan: v['f-ket'], filename: file.name, base64,
+      } });
+      m.close();
+      toast('Arsip berhasil diunggah.', 'success');
+      await load(ctx);
+    } catch (e) { toast(e.message, 'error'); }
+  }));
+}
+
+async function removeRow(ctx, id) {
+  const ok = await confirmDialog('Hapus arsip ini? File PDF akan dipindah ke Tempat Sampah Drive.');
+  if (!ok) return;
+  try {
+    await api('/api/sksppi/administrasi', { method: 'POST', body: { action: 'delete', id } });
+    toast('Arsip dihapus.', 'success');
+    await load(ctx);
+  } catch (e) { toast(e.message, 'error'); }
+}

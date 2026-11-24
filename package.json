@@ -1,0 +1,17 @@
+{
+  "name": "dashboard-survei",
+  "version": "1.0.0",
+  "private": true,
+  "description": "Website Dashboard Monitoring SKLNPT & SKSPPI (BPS Kalimantan Tengah) — migrasi dari Google Apps Script",
+  "type": "module",
+  "engines": {
+    "node": ">=20"
+  },
+  "scripts": {
+    "dev": "vercel dev",
+    "deploy": "vercel --prod"
+  },
+  "dependencies": {
+    "googleapis": "^144.0.0"
+  }
+}

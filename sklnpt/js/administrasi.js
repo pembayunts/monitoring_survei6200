@@ -1,0 +1,91 @@
+// ============================================================
+// sklnpt/js/administrasi.js — Menu 7: Arsip Administrasi SKLNPT
+// Mengikuti loadAdministrasi, openAddAdministrasi, saveAdministrasi,
+// deleteAdministrasiByRow di JS.html. File PDF disimpan ke Google Drive.
+// ============================================================
+import { api, guardSubmit } from '/shared/js/api-client.js';
+import { loadRef } from '/shared/js/refs.js';
+import { escapeHtml, formatTanggalIndo } from '/shared/js/helpers.js';
+import { options, filterBar, table, field, input, select, textarea, readValues, rowActions, onRowAction } from '/shared/js/forms.js';
+import { openModal, toast, confirmDialog } from '/shared/js/ui.js';
+import { validatePdf, readAsDataUrl } from '/shared/js/files.js';
+
+let ref = null;
+let state = { tahun: '2026', rows: [] };
+
+export async function init(ctx) {
+  ref = await loadRef('sklnpt');
+  ctx.content.innerHTML = `
+    <div class="page-head"><h1>Arsip Administrasi</h1>
+      <p>Manajemen upload dan penyimpanan dokumen, surat, dan materi (PDF)</p></div>
+    ${filterBar(`
+      <select class="form-select" id="adm-tahun" style="width:120px">${options(ref.tahunOptions, state.tahun)}</select>
+      <button class="btn btn-primary" id="adm-add">+ Upload Arsip Baru</button>
+      <button class="btn btn-outline" id="adm-refresh">Refresh</button>`)}
+    <div class="card"><div class="card-title">Daftar Arsip</div><div id="adm-table"></div></div>`;
+
+  ctx.content.querySelector('#adm-tahun').addEventListener('change', (e) => { state.tahun = e.target.value; load(ctx); });
+  ctx.content.querySelector('#adm-refresh').addEventListener('click', () => load(ctx));
+  ctx.content.querySelector('#adm-add').addEventListener('click', () => openForm(ctx));
+  onRowAction(ctx.content.querySelector('#adm-table'), {
+    del: (row) => removeRow(ctx, row),
+  });
+  await load(ctx);
+}
+
+async function load(ctx) {
+  try {
+    const res = await api('/api/sklnpt/administrasi', { query: { tahun: state.tahun } });
+    state.rows = res.data;
+    const rows = state.rows.map((r, i) => `<tr>
+      <td class="num">${i + 1}</td><td>${escapeHtml(r.tahun)}</td><td>${escapeHtml(r.judul)}</td>
+      <td>${escapeHtml(r.kategori)}</td><td>${escapeHtml(r.keterangan)}</td>
+      <td>${escapeHtml(r.createdAt ? formatTanggalIndo(r.createdAt.slice(0, 10)) : '')}</td>
+      <td>${r.fileUrl ? `<a href="${escapeHtml(r.fileUrl)}" target="_blank" rel="noopener">Buka PDF</a>` : '—'}</td>
+      <td>${rowActions([{ act: 'del', label: 'Hapus', cls: 'btn-danger' }], r.rowNumber)}</td></tr>`);
+    ctx.content.querySelector('#adm-table').innerHTML = table(
+      [{ label: 'No' }, { label: 'Tahun' }, { label: 'Judul Arsip' }, { label: 'Kategori' }, { label: 'Keterangan' },
+        { label: 'Tanggal Upload' }, { label: 'File (PDF)' }, { label: 'Aksi', align: 'center' }],
+      rows, { empty: 'Belum ada arsip.' });
+  } catch (e) { toast(`Gagal memuat arsip: ${e.message}`, 'error'); }
+}
+
+function openForm(ctx) {
+  const m = openModal({
+    title: 'Upload Arsip Baru',
+    bodyHtml: `
+      ${field('Tahun', select('f-tahun', options(ref.tahunOptions, state.tahun)), { required: true })}
+      ${field('Judul Surat / Materi', input('f-judul', { placeholder: 'Masukkan judul arsip' }), { required: true })}
+      ${field('Kategori', select('f-kat', options(ref.kategoriArsip, ref.kategoriArsip[0])), { required: true })}
+      ${field('Keterangan Tambahan', textarea('f-ket', '', { rows: 2, placeholder: 'Catatan opsional' }))}
+      ${field('File Arsip (PDF)', '<input type="file" id="f-file" class="form-control" accept="application/pdf">', { hint: 'Hanya format .pdf, maksimal 4 MB', required: true })}`,
+    footHtml: `<button class="btn btn-outline" data-close>Batal</button><button class="btn btn-primary" id="f-save">Upload &amp; Simpan</button>`,
+  });
+  const btn = m.foot.querySelector('#f-save');
+  btn.addEventListener('click', guardSubmit(btn, async () => {
+    const v = readValues(m.body, ['f-tahun', 'f-judul', 'f-kat', 'f-ket']);
+    const file = m.body.querySelector('#f-file').files[0];
+    try {
+      if (!v['f-judul']) throw new Error('Judul arsip wajib diisi.');
+      validatePdf(file);
+      const base64 = await readAsDataUrl(file);
+      await api('/api/sklnpt/administrasi', { method: 'POST', body: {
+        action: 'upload', tahun: v['f-tahun'], judul: v['f-judul'], kategori: v['f-kat'],
+        keterangan: v['f-ket'], filename: file.name, base64,
+      } });
+      m.close();
+      toast('Arsip berhasil diunggah.', 'success');
+      await load(ctx);
+    } catch (e) { toast(e.message, 'error'); }
+  }));
+}
+
+async function removeRow(ctx, rowNumber) {
+  const ok = await confirmDialog('Hapus arsip ini? File PDF akan dipindah ke Tempat Sampah Drive.');
+  if (!ok) return;
+  try {
+    await api('/api/sklnpt/administrasi', { method: 'POST', body: { action: 'delete', rowNumber } });
+    toast('Arsip dihapus.', 'success');
+    await load(ctx);
+  } catch (e) { toast(e.message, 'error'); }
+}
