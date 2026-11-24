@@ -194,13 +194,13 @@ export function hideLoader(failed = false) {
   clearTimeout(fallbackTimer);
   try { sessionStorage.removeItem(PENDING_KEY); } catch { /* abaikan */ }
   window.__loaderActive = false;
-  if (!overlay) return;
+  if (!overlay) { document.documentElement.classList.remove('loader-boot'); return; }
   const el = overlay;
   overlay = null;
   const wait = Math.max(0, 900 - (Date.now() - shownAt)); // tampil minimal sebentar agar tidak berkedip
   setTimeout(() => {
     el.classList.add('is-leaving');
-    setTimeout(() => { el.remove(); document.documentElement.classList.remove('loader-open'); }, 380);
+    setTimeout(() => { el.remove(); document.documentElement.classList.remove('loader-open', 'loader-boot'); }, 380);
   }, failed ? 0 : wait);
 }
 

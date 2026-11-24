@@ -231,3 +231,7 @@
 [data-theme="dark"] .page-loader { --ld-card-fill: #33415C; }
 
 html.loader-open, html.loader-open body { overflow: hidden; }
+
+/* Saat animasi akan tampil: halaman di belakang disembunyikan (tanpa layar kosong atau kedipan) */
+html.loader-boot body { background: var(--page-bg); }
+html.loader-boot #app { visibility: hidden; }

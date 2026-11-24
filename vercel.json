@@ -3,15 +3,46 @@
     {
       "source": "/(.*)",
       "headers": [
-        { "key": "X-Content-Type-Options", "value": "nosniff" },
-        { "key": "Referrer-Policy", "value": "strict-origin-when-cross-origin" }
+        {
+          "key": "X-Content-Type-Options",
+          "value": "nosniff"
+        },
+        {
+          "key": "Referrer-Policy",
+          "value": "strict-origin-when-cross-origin"
+        }
       ]
     },
     {
       "source": "/api/(.*)",
       "headers": [
-        { "key": "Cache-Control", "value": "no-store" }
+        {
+          "key": "Cache-Control",
+          "value": "no-store"
+        }
       ]
+    }
+  ],
+  "redirects": [
+    {
+      "source": "/sklnpt",
+      "destination": "/sklnpt/pages/dashboard.html",
+      "permanent": false
+    },
+    {
+      "source": "/sklnpt/",
+      "destination": "/sklnpt/pages/dashboard.html",
+      "permanent": false
+    },
+    {
+      "source": "/sksppi",
+      "destination": "/sksppi/pages/monitoring.html",
+      "permanent": false
+    },
+    {
+      "source": "/sksppi/",
+      "destination": "/sksppi/pages/monitoring.html",
+      "permanent": false
     }
   ]
 }

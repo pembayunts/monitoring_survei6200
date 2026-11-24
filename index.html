@@ -1,7 +1,7 @@
 <!DOCTYPE html>
 <html lang="id">
 <head>
-  <script>(function(){try{document.documentElement.setAttribute('data-theme',localStorage.getItem('theme')==='dark'?'dark':'light');}catch(e){document.documentElement.setAttribute('data-theme','light');}})();</script>
+  <script>(function(){try{document.documentElement.setAttribute('data-theme',localStorage.getItem('theme')==='dark'?'dark':'light');var p=sessionStorage.getItem('loader.pending');if(p&&location.pathname.indexOf(p)===0){document.documentElement.classList.add('loader-boot');}}catch(e){document.documentElement.setAttribute('data-theme','light');}})();</script>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <meta name="description" content="Sistem Monitoring Kegiatan Survei Neraca untuk mendukung pemantauan, pengelolaan, dan evaluasi pelaksanaan kegiatan statistik di lingkungan BPS Provinsi Kalimantan Tengah." />
@@ -33,7 +33,7 @@
         </div>
         <h2>Dashboard Monitoring SKLNPT</h2>
         <p>Sistem monitoring kegiatan Survei Khusus Lembaga Nonprofit yang Melayani Rumah Tangga (SKLNPT).</p>
-        <a class="btn btn-primary btn-block" href="/sklnpt/">Buka Dashboard SKLNPT</a>
+        <a class="btn btn-primary btn-block" href="/sklnpt/pages/dashboard.html">Buka Dashboard SKLNPT</a>
       </article>
 
       <article class="dash-card">
@@ -42,7 +42,7 @@
         </div>
         <h2>Dashboard Monitoring SKSPPI</h2>
         <p>Sistem monitoring kegiatan Survei Khusus Studi Penyusunan Perubahan Inventori (SKSPPI).</p>
-        <a class="btn btn-primary btn-block" href="/sksppi/">Buka Dashboard SKSPPI</a>
+        <a class="btn btn-primary btn-block" href="/sksppi/pages/monitoring.html">Buka Dashboard SKSPPI</a>
       </article>
     </section>
   </main>
