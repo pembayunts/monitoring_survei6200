@@ -346,3 +346,21 @@ table.table.tbl-monitoring td.num { text-align: center; font-variant-numeric: ta
   .map-box { height: 280px; }
   .map-card .map-box { flex-basis: 280px; height: 280px; min-height: 280px; }
 }
+
+/* ---------- Tabel Sampel SKLNPT (Revisi #7) ---------- */
+/* Judul kolom selalu rata tengah (horizontal & vertikal) */
+table.table.tbl-sampel th,
+table.table.tbl-rekap th { text-align: center; vertical-align: middle; }
+/* Daftar sampel: isi rata kiri, kecuali Tahun, NUS, Status, dan Aksi (kelas .tc) */
+table.table.tbl-sampel td { text-align: left; vertical-align: middle; }
+table.table.tbl-sampel td.tc { text-align: center; }
+/* Rekapitulasi: kolom pertama rata kiri, kolom lain rata tengah */
+table.table.tbl-rekap td { text-align: center; vertical-align: middle; }
+table.table.tbl-rekap td:first-child { text-align: left; }
+
+/* Pilihan jumlah baris dan navigasi halaman */
+.pager { display: flex; flex-wrap: wrap; gap: 10px 16px; align-items: center; justify-content: space-between; margin-top: 12px; font-size: 13px; }
+.pager-size { display: flex; align-items: center; gap: 8px; }
+.pager-size label { color: var(--text-2); font-weight: 600; }
+.pager-nav { display: flex; flex-wrap: wrap; align-items: center; gap: 10px; }
+.pager-nav .btn:disabled { opacity: 0.45; cursor: not-allowed; }
