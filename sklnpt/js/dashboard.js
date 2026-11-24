@@ -6,7 +6,7 @@
 import { api, guardSubmit } from '/shared/js/api-client.js';
 import { loadRef } from '/shared/js/refs.js';
 import { escapeHtml, formatAngka, badgeClassPersen } from '/shared/js/helpers.js';
-import { options, filterBar, table, field, input, readValues, rowActions, onRowAction, triwulanList } from '/shared/js/forms.js';
+import { options, filterBar, field, input, readValues, rowActions, onRowAction, triwulanList } from '/shared/js/forms.js';
 import { openModal, toast } from '/shared/js/ui.js';
 import { exportTableToExcel, exportElementToPdf } from '/shared/js/export.js';
 import { renderChoropleth } from '/shared/js/map.js';
@@ -40,7 +40,7 @@ export async function init(ctx) {
     <div class="stat-grid" id="dash-stats"></div>
     <div id="dash-update" class="card" style="margin-top:14px;padding:12px 16px;display:none"></div>
     <div class="card" id="dash-table-card" style="margin-top:14px">
-      <div class="card-title">Tabel Monitoring Per Kabupaten/Kota</div>
+      <div class="card-title" style="text-align:center;display:flex;align-items:center;justify-content:center;min-height:36px">Tabel Monitoring Per Kabupaten/Kota</div>
       <p class="form-hint" style="margin-bottom:10px">
         🟢 Selesai (≥100%) &nbsp; 🟡 Dalam Proses (1–99%) &nbsp; 🔴 Belum Dikerjakan (0%)
       </p>
@@ -131,45 +131,61 @@ function renderStats(ctx) {
   ).join('');
 }
 
+// Persentase dengan 2 angka di belakang koma, pemisah koma (contoh: 85,25%)
+function persenExact(real, target) { return target > 0 ? (real / target) * 100 : 0; }
+function fmtPersen2(v) { return `${v.toFixed(2).replace('.', ',')}%`; }
+
 function renderTable(ctx) {
   const p = state.periode || {};
-  const head = (judul, sub) => `${judul}<br><small style="font-weight:500">(${escapeHtml(sub || '')})</small>`;
+  const subHead = (judul, sub) => `${judul}<br><small style="font-weight:500">(${escapeHtml(sub || '')})</small>`;
+  const th = (html, attrs = '') => `<th ${attrs} style="text-align:center;vertical-align:middle">${html}</th>`;
+  const thead = `<thead>
+    <tr>
+      ${th('Kode', 'rowspan="3"')}
+      ${th('Kabupaten/Kota', 'rowspan="3"')}
+      ${th('Pencacahan', 'colspan="3"')}
+      ${th('Pengolahan', 'colspan="3"')}
+      ${th('Keterangan', 'rowspan="3"')}
+      ${th('Aksi', 'rowspan="3"')}
+    </tr>
+    <tr>
+      ${th(subHead('Tanggal Pencacahan', periodeLabel(p.pencacahan, state.tahun)), 'colspan="3"')}
+      ${th(subHead('Tanggal Pengolahan', periodeLabel(p.pengolahan, state.tahun)), 'colspan="3"')}
+    </tr>
+    <tr>
+      ${th('Realisasi')}${th('Target')}${th('%')}
+      ${th('Realisasi')}${th('Target')}${th('%')}
+    </tr>
+  </thead>`;
+
   const rowsHtml = state.rows.map((d) => {
-    const pC = pct(d.realisasiCacah, d.targetCacah);
-    const pO = pct(d.realisasiOlah, d.targetOlah);
-    const pF = pct(d.realisasiFenomena, d.targetFenomena);
+    const pC = persenExact(d.realisasiCacah, d.targetCacah);
+    const pO = persenExact(d.realisasiOlah, d.targetOlah);
     const ket = d.jumlahFenomena ? `${d.jumlahFenomena} jenis lembaga` : '—';
     return `<tr>
       <td>${escapeHtml(d.kode)}</td><td>${escapeHtml(d.kabupaten)}</td>
-      <td class="num">${formatAngka(d.targetCacah)}</td><td class="num">${formatAngka(d.realisasiCacah)}</td>
-      <td><span class="badge ${badgeClassPersen(pC)}">${pC}%</span></td>
-      <td class="num">${formatAngka(d.targetOlah)}</td><td class="num">${formatAngka(d.realisasiOlah)}</td>
-      <td><span class="badge ${badgeClassPersen(pO)}">${pO}%</span></td>
-      <td class="num">${formatAngka(d.targetFenomena)}</td><td class="num">${formatAngka(d.realisasiFenomena)}</td>
-      <td><span class="badge ${badgeClassPersen(pF)}">${pF}%</span></td><td>${escapeHtml(ket)}</td>
+      <td class="num">${formatAngka(d.realisasiCacah)}</td><td class="num">${formatAngka(d.targetCacah)}</td>
+      <td><span class="badge ${badgeClassPersen(pC)}">${fmtPersen2(pC)}</span></td>
+      <td class="num">${formatAngka(d.realisasiOlah)}</td><td class="num">${formatAngka(d.targetOlah)}</td>
+      <td><span class="badge ${badgeClassPersen(pO)}">${fmtPersen2(pO)}</span></td>
+      <td>${escapeHtml(ket)}</td>
       <td>${rowActions([{ act: 'edit', label: 'Edit' }], d.kode)}</td>
     </tr>`;
   });
   const t = totals(state.rows);
+  const tC = persenExact(t.rc, t.tc);
+  const tO = persenExact(t.ro, t.to);
   rowsHtml.push(`<tr style="background:var(--primary-soft);font-weight:700">
     <td colspan="2">TOTAL</td>
-    <td class="num">${formatAngka(t.tc)}</td><td class="num">${formatAngka(t.rc)}</td><td>${pct(t.rc, t.tc)}%</td>
-    <td class="num">${formatAngka(t.to)}</td><td class="num">${formatAngka(t.ro)}</td><td>${pct(t.ro, t.to)}%</td>
-    <td class="num">${formatAngka(t.tf)}</td><td class="num">${formatAngka(t.rf)}</td><td>${pct(t.rf, t.tf)}%</td><td></td><td></td></tr>`);
+    <td class="num">${formatAngka(t.rc)}</td><td class="num">${formatAngka(t.tc)}</td><td>${fmtPersen2(tC)}</td>
+    <td class="num">${formatAngka(t.ro)}</td><td class="num">${formatAngka(t.to)}</td><td>${fmtPersen2(tO)}</td>
+    <td></td><td></td></tr>`);
 
-  const columns = [
-    { label: 'Kode' }, { label: 'Kabupaten/Kota' },
-    { label: head('Pencacahan Target', p.pencacahan) }, { label: 'Realisasi' }, { label: '%' },
-    { label: head('Pengolahan Target', p.pengolahan) }, { label: 'Realisasi' }, { label: '%' },
-    { label: head('Fenomena Target', p.fenomena) }, { label: 'Realisasi' }, { label: '%' }, { label: 'Keterangan' },
-    { label: 'Aksi', align: 'center' },
-  ];
-  ctx.content.querySelector('#dash-table').innerHTML = table(columns, rowsHtml, { id: 'dash-monitoring-table' });
-  // Judul periode dengan tahun (sama dengan updatePeriodeBanner di GAS)
-  if (p.pencacahan) {
-    const hdr = ctx.content.querySelector('#dash-monitoring-table thead tr:first-child');
-    if (hdr) hdr.cells[2].innerHTML = head('Pencacahan', periodeLabel(p.pencacahan, state.tahun));
-  }
+  const body = state.rows.length
+    ? rowsHtml.join('')
+    : '<tr><td colspan="10" class="empty">Tidak ada data.</td></tr>' + rowsHtml.slice(-1).join('');
+  ctx.content.querySelector('#dash-table').innerHTML = `<div class="table-wrap"><table class="table" id="dash-monitoring-table">
+    ${thead}<tbody>${body}</tbody></table></div>`;
 }
 
 function drawMaps(ctx) {
