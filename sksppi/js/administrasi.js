@@ -8,7 +8,7 @@ import { loadRef } from '/shared/js/refs.js';
 import { escapeHtml } from '/shared/js/helpers.js';
 import { options, filterBar, table, field, input, select, textarea, readValues, rowActions, onRowAction } from '/shared/js/forms.js';
 import { openModal, toast, confirmDialog } from '/shared/js/ui.js';
-import { validatePdf, readAsDataUrl } from '/shared/js/files.js';
+import { validateArsipFile, readAsDataUrl, fileLinkHtml, ARSIP_ACCEPT } from '/shared/js/files.js';
 
 let ref = null;
 let state = { tahun: '', rows: [] };
@@ -17,11 +17,11 @@ export async function init(ctx) {
   ref = await loadRef('sksppi');
   state.tahun = ref.tahunOptions[0];
   ctx.content.innerHTML = `
-    <div class="page-head"><h1>Arsip Administrasi</h1><p>Upload dan penyimpanan dokumen, surat, dan materi (PDF)</p></div>
+    <div class="page-head"><h1>Arsip Administrasi</h1><p>Upload dan penyimpanan dokumen, surat, dan materi (berbagai format file)</p></div>
     ${filterBar(`
       <label class="form-label" style="margin:0">Tahun:</label>
       <select class="form-select" id="adm-tahun" style="width:130px">${options(ref.tahunOptions, state.tahun)}</select>
-      <button class="btn btn-primary" id="adm-add">+ Upload Arsip Baru</button>
+      <button class="btn btn-primary" id="adm-add">+ File Baru</button>
       <button class="btn btn-outline" id="adm-refresh">Refresh</button>`)}
     <div class="card"><div class="card-title">Daftar Arsip</div><div id="adm-table"></div></div>`;
 
@@ -40,24 +40,24 @@ async function load(ctx) {
       <td class="num">${i + 1}</td><td>${escapeHtml(r.tahun)}</td><td>${escapeHtml(r.judul)}</td>
       <td>${escapeHtml(r.kategori)}</td><td>${escapeHtml(r.keterangan)}</td>
       <td>${escapeHtml((r.updated_at || '').slice(0, 10))}</td>
-      <td>${r.file_url ? `<a href="${escapeHtml(r.file_url)}" target="_blank" rel="noopener">Buka PDF</a>` : '—'}</td>
+      <td>${fileLinkHtml(r.file_url, r.file_name || 'arsip.pdf', escapeHtml)}</td>
       <td>${r.id ? rowActions([{ act: 'del', label: 'Hapus', cls: 'btn-danger' }], r.id) : ''}</td></tr>`);
     ctx.content.querySelector('#adm-table').innerHTML = table([
       { label: 'No' }, { label: 'Tahun' }, { label: 'Judul' }, { label: 'Kategori' }, { label: 'Keterangan' },
-      { label: 'Tanggal Upload' }, { label: 'File (PDF)' }, { label: 'Aksi', align: 'center' },
-    ], rows, { empty: 'Belum ada arsip untuk tahun ini.' });
+      { label: 'Tanggal Upload' }, { label: 'File' }, { label: 'Aksi' },
+    ].map((c) => ({ ...c, align: 'center' })), rows, { empty: 'Belum ada arsip untuk tahun ini.' });
   } catch (e) { toast(`Gagal memuat arsip: ${e.message}`, 'error'); }
 }
 
 function openForm(ctx) {
   const m = openModal({
-    title: 'Upload Arsip Baru',
+    title: 'File Baru',
     bodyHtml: `
       ${field('Tahun', select('f-tahun', options(ref.tahunOptions, state.tahun)), { required: true })}
       ${field('Judul Surat / Materi', input('f-judul', { placeholder: 'Masukkan judul arsip' }), { required: true })}
       ${field('Kategori', select('f-kat', options(ref.kategoriArsip, ref.kategoriArsip[0])), { required: true })}
       ${field('Keterangan Tambahan', textarea('f-ket', '', { rows: 2 }))}
-      ${field('File Arsip (PDF)', '<input type="file" id="f-file" class="form-control" accept="application/pdf">', { hint: 'Hanya .pdf, maksimal 4 MB', required: true })}`,
+      ${field('File Arsip', `<input type="file" id="f-file" class="form-control" accept="${ARSIP_ACCEPT}">`, { hint: 'PDF, Excel (xls, xlsx, xlsm, csv), Word (doc, docx), PowerPoint (ppt, pptx), gambar (png, jpg, jpeg), txt. Maksimal 4 MB', required: true })}`,
     footHtml: `<button class="btn btn-outline" data-close>Batal</button><button class="btn btn-primary" id="f-save">Upload &amp; Simpan</button>`,
   });
   const btn = m.foot.querySelector('#f-save');
@@ -66,7 +66,7 @@ function openForm(ctx) {
     const file = m.body.querySelector('#f-file').files[0];
     try {
       if (!v['f-judul']) throw new Error('Judul arsip wajib diisi.');
-      validatePdf(file);
+      validateArsipFile(file);
       const base64 = await readAsDataUrl(file);
       await api('/api/sksppi/administrasi', { method: 'POST', body: {
         action: 'upload', tahun: v['f-tahun'], judul: v['f-judul'], kategori: v['f-kat'],

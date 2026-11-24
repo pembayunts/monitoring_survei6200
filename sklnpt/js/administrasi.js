@@ -8,7 +8,7 @@ import { loadRef } from '/shared/js/refs.js';
 import { escapeHtml, formatTanggalIndo } from '/shared/js/helpers.js';
 import { options, filterBar, table, field, input, select, textarea, readValues, rowActions, onRowAction } from '/shared/js/forms.js';
 import { openModal, toast, confirmDialog } from '/shared/js/ui.js';
-import { validatePdf, readAsDataUrl } from '/shared/js/files.js';
+import { validateArsipFile, readAsDataUrl, fileLinkHtml, ARSIP_ACCEPT } from '/shared/js/files.js';
 
 let ref = null;
 let state = { tahun: '2026', rows: [] };
@@ -17,10 +17,10 @@ export async function init(ctx) {
   ref = await loadRef('sklnpt');
   ctx.content.innerHTML = `
     <div class="page-head"><h1>Arsip Administrasi</h1>
-      <p>Manajemen upload dan penyimpanan dokumen, surat, dan materi (PDF)</p></div>
+      <p>Manajemen upload dan penyimpanan dokumen, surat, dan materi (berbagai format file)</p></div>
     ${filterBar(`
       <select class="form-select" id="adm-tahun" style="width:120px">${options(ref.tahunOptions, state.tahun)}</select>
-      <button class="btn btn-primary" id="adm-add">+ Upload Arsip Baru</button>
+      <button class="btn btn-primary" id="adm-add">+ File Baru</button>
       <button class="btn btn-outline" id="adm-refresh">Refresh</button>`)}
     <div class="card"><div class="card-title">Daftar Arsip</div><div id="adm-table"></div></div>`;
 
@@ -41,24 +41,24 @@ async function load(ctx) {
       <td class="num">${i + 1}</td><td>${escapeHtml(r.tahun)}</td><td>${escapeHtml(r.judul)}</td>
       <td>${escapeHtml(r.kategori)}</td><td>${escapeHtml(r.keterangan)}</td>
       <td>${escapeHtml(r.createdAt ? formatTanggalIndo(r.createdAt.slice(0, 10)) : '')}</td>
-      <td>${r.fileUrl ? `<a href="${escapeHtml(r.fileUrl)}" target="_blank" rel="noopener">Buka PDF</a>` : '—'}</td>
+      <td>${fileLinkHtml(r.fileUrl, r.fileName || 'arsip.pdf', escapeHtml)}</td>
       <td>${rowActions([{ act: 'del', label: 'Hapus', cls: 'btn-danger' }], r.rowNumber)}</td></tr>`);
     ctx.content.querySelector('#adm-table').innerHTML = table(
       [{ label: 'No' }, { label: 'Tahun' }, { label: 'Judul Arsip' }, { label: 'Kategori' }, { label: 'Keterangan' },
-        { label: 'Tanggal Upload' }, { label: 'File (PDF)' }, { label: 'Aksi', align: 'center' }],
+        { label: 'Tanggal Upload' }, { label: 'File' }, { label: 'Aksi' }].map((c) => ({ ...c, align: 'center' })),
       rows, { empty: 'Belum ada arsip.' });
   } catch (e) { toast(`Gagal memuat arsip: ${e.message}`, 'error'); }
 }
 
 function openForm(ctx) {
   const m = openModal({
-    title: 'Upload Arsip Baru',
+    title: 'File Baru',
     bodyHtml: `
       ${field('Tahun', select('f-tahun', options(ref.tahunOptions, state.tahun)), { required: true })}
       ${field('Judul Surat / Materi', input('f-judul', { placeholder: 'Masukkan judul arsip' }), { required: true })}
       ${field('Kategori', select('f-kat', options(ref.kategoriArsip, ref.kategoriArsip[0])), { required: true })}
       ${field('Keterangan Tambahan', textarea('f-ket', '', { rows: 2, placeholder: 'Catatan opsional' }))}
-      ${field('File Arsip (PDF)', '<input type="file" id="f-file" class="form-control" accept="application/pdf">', { hint: 'Hanya format .pdf, maksimal 4 MB', required: true })}`,
+      ${field('File Arsip', `<input type="file" id="f-file" class="form-control" accept="${ARSIP_ACCEPT}">`, { hint: 'PDF, Excel (xls, xlsx, xlsm, csv), Word (doc, docx), PowerPoint (ppt, pptx), gambar (png, jpg, jpeg), txt. Maksimal 4 MB', required: true })}`,
     footHtml: `<button class="btn btn-outline" data-close>Batal</button><button class="btn btn-primary" id="f-save">Upload &amp; Simpan</button>`,
   });
   const btn = m.foot.querySelector('#f-save');
@@ -67,7 +67,7 @@ function openForm(ctx) {
     const file = m.body.querySelector('#f-file').files[0];
     try {
       if (!v['f-judul']) throw new Error('Judul arsip wajib diisi.');
-      validatePdf(file);
+      validateArsipFile(file);
       const base64 = await readAsDataUrl(file);
       await api('/api/sklnpt/administrasi', { method: 'POST', body: {
         action: 'upload', tahun: v['f-tahun'], judul: v['f-judul'], kategori: v['f-kat'],
