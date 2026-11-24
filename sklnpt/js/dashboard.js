@@ -145,14 +145,17 @@ function renderTable(ctx) {
       ${th('Kabupaten/Kota', 'rowspan="3"')}
       ${th('Pencacahan', 'colspan="3"')}
       ${th('Pengolahan', 'colspan="3"')}
+      ${th('Fenomena', 'colspan="3"')}
       ${th('Keterangan', 'rowspan="3"')}
       ${th('Aksi', 'rowspan="3"')}
     </tr>
     <tr>
       ${th(subHead('Tanggal Pencacahan', periodeLabel(p.pencacahan, state.tahun)), 'colspan="3"')}
       ${th(subHead('Tanggal Pengolahan', periodeLabel(p.pengolahan, state.tahun)), 'colspan="3"')}
+      ${th(subHead('Tanggal Fenomena', periodeLabel(p.fenomena, state.tahun)), 'colspan="3"')}
     </tr>
     <tr>
+      ${th('Realisasi')}${th('Target')}${th('%')}
       ${th('Realisasi')}${th('Target')}${th('%')}
       ${th('Realisasi')}${th('Target')}${th('%')}
     </tr>
@@ -161,6 +164,7 @@ function renderTable(ctx) {
   const rowsHtml = state.rows.map((d) => {
     const pC = persenExact(d.realisasiCacah, d.targetCacah);
     const pO = persenExact(d.realisasiOlah, d.targetOlah);
+    const pF = persenExact(d.realisasiFenomena, d.targetFenomena);
     const ket = d.jumlahFenomena ? `${d.jumlahFenomena} jenis lembaga` : '—';
     return `<tr>
       <td>${escapeHtml(d.kode)}</td><td>${escapeHtml(d.kabupaten)}</td>
@@ -168,6 +172,8 @@ function renderTable(ctx) {
       <td><span class="badge ${badgeClassPersen(pC)}">${fmtPersen2(pC)}</span></td>
       <td class="num">${formatAngka(d.realisasiOlah)}</td><td class="num">${formatAngka(d.targetOlah)}</td>
       <td><span class="badge ${badgeClassPersen(pO)}">${fmtPersen2(pO)}</span></td>
+      <td class="num">${formatAngka(d.realisasiFenomena)}</td><td class="num">${formatAngka(d.targetFenomena)}</td>
+      <td><span class="badge ${badgeClassPersen(pF)}">${fmtPersen2(pF)}</span></td>
       <td>${escapeHtml(ket)}</td>
       <td>${rowActions([{ act: 'edit', label: 'Edit' }], d.kode)}</td>
     </tr>`;
@@ -175,15 +181,17 @@ function renderTable(ctx) {
   const t = totals(state.rows);
   const tC = persenExact(t.rc, t.tc);
   const tO = persenExact(t.ro, t.to);
+  const tF = persenExact(t.rf, t.tf);
   rowsHtml.push(`<tr style="background:var(--primary-soft);font-weight:700">
     <td colspan="2">TOTAL</td>
     <td class="num">${formatAngka(t.rc)}</td><td class="num">${formatAngka(t.tc)}</td><td>${fmtPersen2(tC)}</td>
     <td class="num">${formatAngka(t.ro)}</td><td class="num">${formatAngka(t.to)}</td><td>${fmtPersen2(tO)}</td>
+    <td class="num">${formatAngka(t.rf)}</td><td class="num">${formatAngka(t.tf)}</td><td>${fmtPersen2(tF)}</td>
     <td></td><td></td></tr>`);
 
   const body = state.rows.length
     ? rowsHtml.join('')
-    : '<tr><td colspan="10" class="empty">Tidak ada data.</td></tr>' + rowsHtml.slice(-1).join('');
+    : '<tr><td colspan="13" class="empty">Tidak ada data.</td></tr>' + rowsHtml.slice(-1).join('');
   ctx.content.querySelector('#dash-table').innerHTML = `<div class="table-wrap"><table class="table" id="dash-monitoring-table">
     ${thead}<tbody>${body}</tbody></table></div>`;
 }
