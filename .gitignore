@@ -16,3 +16,5 @@ Thumbs.db
 
 # Folder bersarang milik repositori lain (dibiarkan apa adanya)
 /6. Monitoring Survei Gabungan/
+.vercel
+.env*

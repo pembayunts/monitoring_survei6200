@@ -1,12 +1,11 @@
 // ============================================================
 // api/health.js — GET /api/health
 // Cek koneksi ke kedua spreadsheet dan keberadaan semua sheet
-// yang tercantum di config. Dipakai saat pengujian deployment.
-// Tidak menampilkan kredensial.
+// yang tercantum di config. Tidak menampilkan kredensial.
 // ============================================================
-import { allowMethods, sendOk, sendError } from './shared/http.js';
-import { listSheetTitles } from './shared/sheets-client.js';
-import { getDashboardConfig } from './shared/config.js';
+import { allowMethods, sendOk, sendError } from '../lib/shared/http.js';
+import { listSheetTitles } from '../lib/shared/sheets-client.js';
+import { getDashboardConfig } from '../lib/shared/config.js';
 
 export default async function handler(req, res) {
   if (!allowMethods(req, res, ['GET'])) return;
