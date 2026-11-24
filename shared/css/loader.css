@@ -229,3 +229,5 @@
 .ld-card { fill: var(--ld-card-fill); }
 .page-loader { --ld-card-fill: #CBD5E1; }
 [data-theme="dark"] .page-loader { --ld-card-fill: #33415C; }
+
+html.loader-open, html.loader-open body { overflow: hidden; }

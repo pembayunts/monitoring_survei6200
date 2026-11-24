@@ -181,6 +181,7 @@ export function showLoader(target) {
   if (!reduced()) injectWalkKeyframes();
   overlay = buildOverlay(target.title, 'Sedang menyiapkan data dan visualisasi. Mohon tunggu sebentar.');
   document.body.appendChild(overlay);
+  document.documentElement.classList.add('loader-open'); // kunci scroll halaman di belakang
   shownAt = Date.now();
   window.__loaderActive = true;
   clearTimeout(fallbackTimer);
@@ -199,7 +200,7 @@ export function hideLoader(failed = false) {
   const wait = Math.max(0, 900 - (Date.now() - shownAt)); // tampil minimal sebentar agar tidak berkedip
   setTimeout(() => {
     el.classList.add('is-leaving');
-    setTimeout(() => el.remove(), 380);
+    setTimeout(() => { el.remove(); document.documentElement.classList.remove('loader-open'); }, 380);
   }, failed ? 0 : wait);
 }
 
