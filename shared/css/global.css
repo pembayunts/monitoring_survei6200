@@ -9,17 +9,25 @@
 @import url('https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap');
 
 :root {
+  /* Warna dasar (light) */
   --primary: #2563EB;
   --primary-dark: #1E40AF;
+  --primary-hover: #1E40AF;
+  --on-primary: #FFFFFF;
   --link: #2563EB;
-  --bg: #F8FAFC;
+  --bg: #F1F4F9;
+  --page-bg: radial-gradient(circle at 0% 0%, rgba(96, 165, 250, 0.14), transparent 42%),
+             radial-gradient(circle at 100% 100%, rgba(167, 139, 250, 0.12), transparent 46%),
+             #F1F4F9;
   --white: #FFFFFF;
-  --text: #1E293B;
-  --text-2: #64748B;
-  --border: #E2E8F0;
   --card-bg: #FFFFFF;
-  --gray-light: #F1F5F9;
-  --primary-soft: #EFF6FF;
+  --text: #1E293B;
+  --text-2: #5B6B82;
+  --border: #DCE3EE;
+  --border-strong: #C9D3E3;
+  --gray-light: #E7ECF4;
+  --zebra: #F7F9FC;
+  --primary-soft: #E8F0FE;
   --success: #15803D;
   --warning: #B45309;
   --danger: #B91C1C;
@@ -31,21 +39,19 @@
   --badge-success-bg: #DCFCE7;
   --badge-warning-bg: #FEF3C7;
   --badge-danger-bg: #FEE2E2;
-  --hover-row: #FAFCFF;
+  --hover-row: #EEF4FC;
   --overlay: rgba(15, 23, 42, 0.45);
   --overlay-soft: rgba(15, 23, 42, 0.35);
-  --map-bg: #E9EEF5;
+  --map-bg: #E6ECF5;
   --focus-ring: rgba(37, 99, 235, 0.15);
-  --shadow-lg: 0 20px 40px rgba(15, 23, 42, 0.2);
-  --shadow-sm: 0 8px 20px rgba(15, 23, 42, 0.2);
+  --shadow-lg: 0 20px 40px rgba(15, 23, 42, 0.18);
+  --shadow-sm: 0 8px 20px rgba(15, 23, 42, 0.16);
   --glow: rgba(37, 99, 235, 0.12);
   --landing-bg: linear-gradient(135deg, #EEF4FF 0%, #F5F3FF 52%, #E6F4FF 100%);
-  --on-primary: #FFFFFF;
-  --primary-hover: #1E40AF;
 
   --radius: 10px;
   --radius-sm: 6px;
-  --shadow: 0 1px 2px rgba(15, 23, 42, 0.04), 0 1px 3px rgba(15, 23, 42, 0.06);
+  --shadow: 0 1px 2px rgba(15, 23, 42, 0.05), 0 2px 6px rgba(15, 23, 42, 0.07);
   --sidebar-w: 248px;
   --sidebar-collapsed-w: 76px;
   --topbar-h: 60px;
@@ -53,19 +59,26 @@
   --font: 'Plus Jakarta Sans', 'Inter', system-ui, -apple-system, 'Segoe UI', sans-serif;
 }
 
-/* Tema gelap: slate navy yang tenang, bukan hitam polos */
+/* Tema gelap: navy-charcoal dengan sentuhan ungu gelap. Tidak memakai hitam pekat. */
 [data-theme="dark"] {
   --primary: #3B82F6;
   --primary-dark: #BFDBFE;
+  --primary-hover: #2563EB;
+  --on-primary: #FFFFFF;
   --link: #93C5FD;
-  --bg: #0B1322;
-  --white: #121B2D;
-  --text: #E5EAF3;
-  --text-2: #9AA8BF;
-  --border: #243249;
-  --card-bg: #121B2D;
-  --gray-light: #18233A;
-  --primary-soft: #14284A;
+  --bg: #111827;
+  --page-bg: radial-gradient(circle at 0% 0%, rgba(59, 130, 246, 0.10), transparent 45%),
+             radial-gradient(circle at 100% 100%, rgba(124, 58, 237, 0.12), transparent 50%),
+             linear-gradient(160deg, #111827 0%, #151B2B 60%, #131A2E 100%);
+  --white: #1C2638;
+  --card-bg: #1C2638;
+  --text: #E6EAF2;
+  --text-2: #A3AEC2;
+  --border: #2E3A52;
+  --border-strong: #3B4A66;
+  --gray-light: #232F45;
+  --zebra: #19223A;
+  --primary-soft: #1C3157;
   --success: #4ADE80;
   --warning: #FBBF24;
   --danger: #F87171;
@@ -77,18 +90,16 @@
   --badge-success-bg: rgba(74, 222, 128, 0.14);
   --badge-warning-bg: rgba(251, 191, 36, 0.14);
   --badge-danger-bg: rgba(248, 113, 113, 0.14);
-  --hover-row: #172238;
-  --overlay: rgba(2, 6, 18, 0.66);
-  --overlay-soft: rgba(2, 6, 18, 0.55);
+  --hover-row: #26324C;
+  --overlay: rgba(8, 12, 24, 0.66);
+  --overlay-soft: rgba(8, 12, 24, 0.55);
   --map-bg: #0E1A2E;
   --focus-ring: rgba(96, 165, 250, 0.25);
   --shadow-lg: 0 20px 40px rgba(0, 0, 0, 0.5);
   --shadow-sm: 0 8px 20px rgba(0, 0, 0, 0.45);
   --glow: rgba(59, 130, 246, 0.2);
-  --landing-bg: linear-gradient(135deg, #0B1322 0%, #161B3D 52%, #0C1B30 100%);
-  --on-primary: #FFFFFF;
-  --primary-hover: #2563EB;
-  --shadow: 0 1px 2px rgba(0, 0, 0, 0.4), 0 2px 8px rgba(0, 0, 0, 0.25);
+  --landing-bg: linear-gradient(135deg, #111827 0%, #171B3A 52%, #121B2E 100%);
+  --shadow: 0 1px 2px rgba(0, 0, 0, 0.35), 0 2px 8px rgba(0, 0, 0, 0.22);
   color-scheme: dark;
 }
 
@@ -106,6 +117,7 @@ html, body {
 }
 
 h1, h2, h3, h4 { margin: 0; color: var(--text); line-height: 1.25; }
+html, body { background: var(--page-bg); background-attachment: fixed; }
 p { margin: 0; }
 a { color: var(--link); text-decoration: none; transition: color var(--transition); }
 a:hover { color: var(--primary-dark); }
@@ -262,8 +274,10 @@ a:hover { color: var(--primary-dark); }
 .table-wrap { overflow-x: auto; border: 1px solid var(--border); border-radius: var(--radius); background: var(--white); }
 table.table { width: 100%; border-collapse: collapse; font-size: 13px; }
 .table th, .table td { padding: 10px 12px; text-align: left; border-bottom: 1px solid var(--border); vertical-align: top; }
+.table th { border-bottom: 1px solid var(--border-strong); }
 .table th { background: var(--gray-light); font-weight: 700; color: var(--text-2); font-size: 12px; text-transform: uppercase; letter-spacing: 0.03em; }
 .table tbody tr { transition: background var(--transition); }
+.table tbody tr:nth-child(even) { background: var(--zebra); }
 .table tbody tr:hover { background: var(--hover-row); }
 .table tbody tr:last-child td { border-bottom: 0; }
 .table .num { text-align: right; font-variant-numeric: tabular-nums; }

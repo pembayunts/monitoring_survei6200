@@ -9,7 +9,7 @@ body.landing {
   min-height: 100vh;
   display: flex;
   flex-direction: column;
-  background: var(--landing-bg);
+  background: var(--page-bg);
   background-attachment: fixed;
   overflow-x: hidden;
 }
