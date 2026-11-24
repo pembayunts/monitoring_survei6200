@@ -49,9 +49,9 @@ export async function init(ctx) {
     </div>
     <div class="grid-2" style="display:grid;grid-template-columns:1fr 1fr;gap:16px;margin-top:16px">
       <div class="card"><div class="card-title">Progress Pencacahan SKLNPT</div>
-        <div id="map-pencacahan" style="height:340px;border-radius:8px"></div></div>
+        <div id="map-pencacahan" class="map-box"></div></div>
       <div class="card"><div class="card-title">Progress Pengolahan SKLNPT</div>
-        <div id="map-pengolahan" style="height:340px;border-radius:8px"></div></div>
+        <div id="map-pengolahan" class="map-box"></div></div>
     </div>`;
 
   const tahunEl = ctx.content.querySelector('#dash-tahun');
@@ -197,8 +197,9 @@ function renderTable(ctx) {
 }
 
 function drawMaps(ctx) {
-  const pencacahan = state.rows.map((d) => ({ kabupaten: d.kabupaten, pct: pct(d.realisasiCacah, d.targetCacah) }));
-  const pengolahan = state.rows.map((d) => ({ kabupaten: d.kabupaten, pct: pct(d.realisasiOlah, d.targetOlah) }));
+  // Peta memakai persentase asli (bukan dibulatkan) agar warna sesuai progres sebenarnya
+  const pencacahan = state.rows.map((d) => ({ kabupaten: d.kabupaten, pct: persenExact(d.realisasiCacah, d.targetCacah) }));
+  const pengolahan = state.rows.map((d) => ({ kabupaten: d.kabupaten, pct: persenExact(d.realisasiOlah, d.targetOlah) }));
   renderChoropleth(ctx.content.querySelector('#map-pencacahan'), pencacahan, { label: 'Pencacahan' })
     .catch((e) => toast(`Peta pencacahan gagal: ${e.message}`, 'error'));
   renderChoropleth(ctx.content.querySelector('#map-pengolahan'), pengolahan, { label: 'Pengolahan' })

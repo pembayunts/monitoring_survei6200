@@ -296,3 +296,13 @@ table.table { width: 100%; border-collapse: collapse; font-size: 13px; }
 @media (prefers-reduced-motion: reduce) {
   *, *::before, *::after { animation: none !important; transition: none !important; }
 }
+
+/* ---------- Peta (Leaflet + OSM) ---------- */
+.map-box { height: 340px; width: 100%; border-radius: 8px; overflow: hidden; background: #E9EEF5; }
+.map-legend { display: flex; flex-wrap: wrap; justify-content: center; gap: 14px; margin-top: 10px; font-size: 12px; }
+.map-legend-item { display: flex; align-items: center; gap: 6px; color: var(--text-2); font-weight: 500; }
+.map-legend-dot { width: 12px; height: 12px; border-radius: 3px; flex-shrink: 0; display: inline-block; }
+.map-error { height: 100%; display: flex; align-items: center; justify-content: center; padding: 16px; text-align: center; color: var(--danger); font-size: 13px; }
+@media (max-width: 760px) {
+  .map-box { height: 280px; }
+}

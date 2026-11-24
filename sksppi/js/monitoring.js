@@ -32,8 +32,8 @@ export async function init(ctx) {
       <div id="m-table"></div>
     </div>
     <div class="grid-2" style="margin-top:16px">
-      <div class="card"><div class="card-title">Progress Pencacahan SKSPPI</div><div id="m-map-p" style="height:340px;border-radius:8px"></div></div>
-      <div class="card"><div class="card-title">Progress Pengolahan SKSPPI</div><div id="m-map-g" style="height:340px;border-radius:8px"></div></div>
+      <div class="card"><div class="card-title">Progress Pencacahan SKSPPI</div><div id="m-map-p" class="map-box"></div></div>
+      <div class="card"><div class="card-title">Progress Pengolahan SKSPPI</div><div id="m-map-g" class="map-box"></div></div>
     </div>`;
 
   ctx.content.querySelector('#m-tahun').addEventListener('change', (e) => { state.tahun = e.target.value; load(ctx); });
@@ -96,10 +96,10 @@ function renderTable(ctx) {
 
 function renderMaps(ctx) {
   renderChoropleth(ctx.content.querySelector('#m-map-p'),
-    state.rows.map((r) => ({ kabupaten: r.nama_kab, pct: r.persen_pencacahan })), { label: 'Pencacahan' })
+    state.rows.map((r) => ({ kabupaten: r.nama_kab, pct: r.persen_pencacahan })), { label: 'Pencacahan', decimals: 1 })
     .catch((e) => toast(`Peta gagal: ${e.message}`, 'error'));
   renderChoropleth(ctx.content.querySelector('#m-map-g'),
-    state.rows.map((r) => ({ kabupaten: r.nama_kab, pct: r.persen_pengolahan })), { label: 'Pengolahan' })
+    state.rows.map((r) => ({ kabupaten: r.nama_kab, pct: r.persen_pengolahan })), { label: 'Pengolahan', decimals: 1 })
     .catch((e) => toast(`Peta gagal: ${e.message}`, 'error'));
 }
 
