@@ -43,9 +43,21 @@ export function kbliValueFor(kode, tahun, tahunBaruMulai) {
 }
 
 // Teks tampilan "M - Real Estate" untuk kolom Kode KBLI.
-export function kbliLabel(kode, tahun, tahunBaruMulai) {
+// Jika kode tidak dikenal, nama kategori dari data tersimpan (kategori_lapangan_usaha) dipakai.
+export function kbliLabel(kode, tahun, tahunBaruMulai, namaTersimpan = '') {
   const v = kbliValueFor(kode, tahun, tahunBaruMulai);
   if (!v) return '—';
   const hit = daftarKbli(tahun, tahunBaruMulai).find((x) => x.v === v);
-  return hit ? `${hit.v} - ${hit.n}` : v;
+  if (hit) return `${hit.v} - ${hit.n}`;
+  return namaTersimpan ? `${v} - ${namaTersimpan}` : v;
+}
+
+// Pemisahan saat menyimpan: "M - Real Estate" -> { kode: "M", nama: "Real Estate" }.
+// Nilai yang dipilih dari dropdown adalah kode kelompok (mis. "R,S,T,U"); nama diambil dari daftar tahun itu.
+// Jika pilihan adalah kode lama yang tidak ada di daftar, nama tersimpan dipertahankan.
+export function pisahKbli(nilaiDropdown, tahun, tahunBaruMulai, namaTersimpan = '') {
+  const kode = String(nilaiDropdown || '').trim();
+  if (!kode) return { kode: '', nama: '' };
+  const hit = daftarKbli(tahun, tahunBaruMulai).find((x) => x.v === kode);
+  return { kode, nama: hit ? hit.n : namaTersimpan };
 }

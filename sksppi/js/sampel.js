@@ -12,7 +12,7 @@ import { escapeHtml, formatAngka } from '/shared/js/helpers.js';
 import { options, kabOptions, filterBar, table, field, input, select, textarea, readValues, rowActions, onRowAction } from '/shared/js/forms.js';
 import { openModal, toast, confirmDialog } from '/shared/js/ui.js';
 import { exportTableToExcel, exportRowsToExcel } from '/shared/js/export.js';
-import { kbliOptions, kbliValueFor, kbliLabel } from './klasifikasi-kbli.js';
+import { kbliOptions, kbliValueFor, kbliLabel, pisahKbli } from './klasifikasi-kbli.js';
 
 let ref = null;
 // pageSize 0 = tampilkan semua baris
@@ -64,8 +64,8 @@ export async function init(ctx) {
     // Excel berisi seluruh daftar sampel yang difilter (bukan hanya halaman yang tampil)
     exportRowsToExcel(state.daftar.map((r, i) => ({
       No: i + 1, NUS: r.nomor_urut_sampel, 'Kabupaten/Kota': r.nama_kab, 'Nama Perusahaan': r.nama_usaha,
-      'Kode KBLI': kbliLabel(r.kode_kategori_usaha, state.tahun, ref.tahunKbliBaruMulai),
-      'Kategori Lapangan Usaha': r.kategori_lapangan_usaha, 'Kegiatan Utama': r.kegiatan_utama_usaha,
+      'Kode KBLI': kbliLabel(r.kode_kategori_usaha, state.tahun, ref.tahunKbliBaruMulai, r.kategori_lapangan_usaha),
+      'Kegiatan Utama': r.kegiatan_utama_usaha,
       'Tahun Berdiri': r.tahun_berdiri, [labelNilai()]: r.total_nilai_produksi_2024,
     })), `Daftar_Sampel_SKSPPI_${state.tahun}`, 'Daftar Sampel')
       .catch((e) => toast(e.message, 'error'));
@@ -141,15 +141,14 @@ function renderDaftar(ctx) {
   const rows = pageRows.map((r, i) => `<tr>
     <td>${start + i + 1}</td><td>${escapeHtml(r.nomor_urut_sampel)}</td><td class="td-left">${escapeHtml(r.nama_kab)}</td>
     <td class="td-left">${escapeHtml(r.nama_usaha)}</td>
-    <td>${escapeHtml(kbliLabel(r.kode_kategori_usaha, state.tahun, ref.tahunKbliBaruMulai))}</td>
-    <td class="td-left">${escapeHtml(r.kategori_lapangan_usaha)}</td>
+    <td>${escapeHtml(kbliLabel(r.kode_kategori_usaha, state.tahun, ref.tahunKbliBaruMulai, r.kategori_lapangan_usaha))}</td>
     <td class="td-left">${escapeHtml(r.kegiatan_utama_usaha)}</td>
     <td>${escapeHtml(r.tahun_berdiri)}</td><td>${formatAngka(r.total_nilai_produksi_2024)}</td>
     <td>${r.id ? rowActions([{ act: 'edit', label: 'Edit' }, { act: 'del', label: 'Hapus', cls: 'btn-danger' }], r.id)
       : '<span class="form-hint">isi ID dulu</span>'}</td></tr>`);
   ctx.content.querySelector('#s-daftar').innerHTML = table([
     { label: 'No' }, { label: 'NUS' }, { label: 'Kabupaten/Kota' }, { label: 'Nama Perusahaan' },
-    { label: 'Kode KBLI' }, { label: 'Kategori Lapangan Usaha' }, { label: 'Kegiatan Utama' },
+    { label: 'Kode KBLI' }, { label: 'Kegiatan Utama' },
     { label: 'Tahun Berdiri' }, { label: labelNilai() }, { label: 'Aksi' },
   ], rows, { id: 's-daftar-table', cls: 'tbl-monitoring', empty: 'Belum ada daftar sampel untuk tahun ini.' });
 
@@ -252,19 +251,21 @@ function openDaftarForm(ctx, row) {
       <div style="display:grid;grid-template-columns:1fr 1fr;gap:12px">
         ${field('Kode KBLI (Kategori Usaha)', select('d-kode', kbliOpsHtml), { hint: `Klasifikasi tahun ${tahunSampel}` })}
         ${field(labelNilaiForm, input('d-nilai', { type: 'number', min: 0, value: r.total_nilai_produksi_2024 || 0 }))}
-      </div>
-      ${field('Kategori Lapangan Usaha (KBLI)', input('d-kategori', { value: r.kategori_lapangan_usaha || '' }))}`,
+      </div>`,
     footHtml: `<button class="btn btn-outline" data-close>Batal</button><button class="btn btn-primary" id="d-save">Simpan</button>`,
   });
   const btn = m.foot.querySelector('#d-save');
   btn.addEventListener('click', guardSubmit(btn, async () => {
-    const v = readValues(m.body, ['d-kab', 'd-nus', 'd-nama', 'd-kegiatan', 'd-kode', 'd-nilai', 'd-kategori', 'd-berdiri']);
+    const v = readValues(m.body, ['d-kab', 'd-nus', 'd-nama', 'd-kegiatan', 'd-kode', 'd-nilai', 'd-berdiri']);
+    // Satu pilihan KBLI dipisah menjadi dua kolom database saat disimpan
+    const klas = pisahKbli(v['d-kode'], tahunSampel, ref.tahunKbliBaruMulai, r.kategori_lapangan_usaha || '');
     try {
       await api('/api/sksppi/sampel', { method: 'POST', body: {
         action: editing ? 'updateDaftar' : 'addDaftar', id: r.id,
         tahun_survey: state.tahun, kode_kab: v['d-kab'], nomor_urut_sampel: v['d-nus'],
-        nama_usaha: v['d-nama'], kegiatan_utama_usaha: v['d-kegiatan'], kode_kategori_usaha: v['d-kode'],
-        total_nilai_produksi_2024: v['d-nilai'], kategori_lapangan_usaha: v['d-kategori'], tahun_berdiri: v['d-berdiri'],
+        nama_usaha: v['d-nama'], kegiatan_utama_usaha: v['d-kegiatan'],
+        kode_kategori_usaha: klas.kode, kategori_lapangan_usaha: klas.nama,
+        total_nilai_produksi_2024: v['d-nilai'], tahun_berdiri: v['d-berdiri'],
       } });
       m.close();
       toast('Data sampel disimpan.', 'success');
