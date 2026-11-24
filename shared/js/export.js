@@ -54,9 +54,13 @@ export async function exportElementToPdf(el, filename, { fitWidth = false } = {}
   const prevOverflow = wraps.map((w) => w.style.overflow);
   wraps.forEach((w) => { w.style.overflow = 'visible'; });
   const prevWidth = el.style.width;
+  const tables = [...el.querySelectorAll('table')];
+  const prevTableWidth = tables.map((t) => t.style.width);
   let fullW = el.scrollWidth;
   if (fitWidth) {
-    el.querySelectorAll('table').forEach((t) => { fullW = Math.max(fullW, t.scrollWidth + 40); });
+    // Lebar tabel diukur dari isinya (max-content), bukan dari lebar kartu yang sempit
+    tables.forEach((t) => { t.style.width = 'max-content'; });
+    tables.forEach((t) => { fullW = Math.max(fullW, t.scrollWidth + 40); });
     el.style.width = `${fullW}px`;
   }
   try {
@@ -83,5 +87,6 @@ export async function exportElementToPdf(el, filename, { fitWidth = false } = {}
   } finally {
     wraps.forEach((w, i) => { w.style.overflow = prevOverflow[i]; });
     el.style.width = prevWidth;
+    tables.forEach((t, i) => { t.style.width = prevTableWidth[i]; });
   }
 }
