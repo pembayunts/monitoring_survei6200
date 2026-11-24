@@ -16,7 +16,29 @@ import { kbliOptions, kbliValueFor, kbliLabel, pisahKbli } from './klasifikasi-k
 
 let ref = null;
 // pageSize 0 = tampilkan semua baris
-let state = { tahun: '', alokasi: null, daftar: [], kodeFilter: '', warning: null, idKosong: 0, page: 1, pageSize: 10 };
+let state = { tahun: '', alokasi: null, daftar: [], kodeFilter: '', warning: null, idKosong: 0, page: 1, pageSize: 10, kbliFilter: '', search: '' };
+
+// Baris daftar setelah filter Jenis KBLI dan pencarian (pencarian sebagian, semua kata harus cocok)
+function filteredDaftar() {
+  const q = state.search.trim().toLowerCase();
+  const terms = q ? q.split(/\s+/) : [];
+  return state.daftar.filter((r) => {
+    if (state.kbliFilter && kbliValueFor(r.kode_kategori_usaha, state.tahun, ref.tahunKbliBaruMulai) !== state.kbliFilter) return false;
+    if (!terms.length) return true;
+    const hay = [
+      r.nomor_urut_sampel, r.nama_kab, r.nama_usaha, r.kode_kategori_usaha, r.kategori_lapangan_usaha,
+      kbliLabel(r.kode_kategori_usaha, state.tahun, ref.tahunKbliBaruMulai, r.kategori_lapangan_usaha),
+      r.kegiatan_utama_usaha, r.tahun_berdiri, r.total_nilai_produksi_2024, formatAngka(r.total_nilai_produksi_2024),
+    ].join(' ').toLowerCase();
+    return terms.every((t) => hay.includes(t));
+  });
+}
+
+// Pilihan Jenis KBLI mengikuti tahun sampel yang dipilih
+function kbliFilterOptions() {
+  return `<option value="">Semua KBLI</option>` + kbliOptions(state.tahun, ref.tahunKbliBaruMulai)
+    .map((o) => `<option value="${escapeHtml(o.value)}"${o.value === state.kbliFilter ? ' selected' : ''}>${escapeHtml(o.label)}</option>`).join('');
+}
 const SIZE_OPTIONS = [{ v: '10', l: '10 baris' }, { v: '20', l: '20 baris' }, { v: '50', l: '50 baris' }, { v: 'all', l: 'Semua baris' }];
 
 // Label kolom nilai produksi mengikuti tahun sebelum tahun sampel (mis. 2026 -> "Nilai Produksi 2025")
@@ -46,23 +68,31 @@ export async function init(ctx) {
       <div class="card-title">Daftar Sampel Perusahaan</div>
       <div id="s-daftar-alert"></div>
       ${filterBar(`
-        <select class="form-select" id="s-kab-d" style="width:240px">${kabOptions(ref.kabupaten, '', 'Semua Kab/Kota')}</select>
+        <select class="form-select" id="s-kab-d" style="width:220px">${kabOptions(ref.kabupaten, '', 'Semua Kab/Kota')}</select>
+        <select class="form-select" id="s-kbli-d" style="width:260px">${kbliFilterOptions()}</select>
+        <input class="form-control" id="s-search-d" type="search" placeholder="Cari No, NUS, nama, KBLI, kegiatan, dll..." style="width:280px">
         <button class="btn btn-primary" id="s-add-d">Tambah Sampel</button>
         <button class="btn btn-outline" id="s-xls-d">Excel Daftar</button>`)}
       <div id="s-daftar"></div>
       <div id="s-daftar-pager" class="pager"></div>
     </div>`;
 
-  ctx.content.querySelector('#s-tahun').addEventListener('change', (e) => { state.tahun = e.target.value; state.page = 1; load(ctx); });
+  ctx.content.querySelector('#s-tahun').addEventListener('change', (e) => { state.tahun = e.target.value; state.page = 1; state.kbliFilter = ''; load(ctx); });
   ctx.content.querySelector('#s-refresh').addEventListener('click', () => load(ctx));
   ctx.content.querySelector('#s-kab-d').addEventListener('change', (e) => { state.kodeFilter = e.target.value; state.page = 1; loadDaftar(ctx); });
+  ctx.content.querySelector('#s-kbli-d').addEventListener('change', (e) => { state.kbliFilter = e.target.value; state.page = 1; renderDaftar(ctx); });
+  let searchTimer = null;
+  ctx.content.querySelector('#s-search-d').addEventListener('input', (e) => {
+    clearTimeout(searchTimer);
+    searchTimer = setTimeout(() => { state.search = e.target.value; state.page = 1; renderDaftar(ctx); }, 250);
+  });
   ctx.content.querySelector('#s-add-d').addEventListener('click', () => openDaftarForm(ctx, null));
   ctx.content.querySelector('#s-xls-a').addEventListener('click', () => {
     exportTableToExcel(ctx.content.querySelector('#s-alokasi-table'), `Alokasi_KBLI_SKSPPI_${state.tahun}`).catch((e) => toast(e.message, 'error'));
   });
   ctx.content.querySelector('#s-xls-d').addEventListener('click', () => {
     // Excel berisi seluruh daftar sampel yang difilter (bukan hanya halaman yang tampil)
-    exportRowsToExcel(state.daftar.map((r, i) => ({
+    exportRowsToExcel(filteredDaftar().map((r, i) => ({
       No: i + 1, NUS: r.nomor_urut_sampel, 'Kabupaten/Kota': r.nama_kab, 'Nama Perusahaan': r.nama_usaha,
       'Kode KBLI': kbliLabel(r.kode_kategori_usaha, state.tahun, ref.tahunKbliBaruMulai, r.kategori_lapangan_usaha),
       'Kegiatan Utama': r.kegiatan_utama_usaha,
@@ -130,12 +160,15 @@ function renderDaftar(ctx) {
     alert.querySelector('#s-isi-id').addEventListener('click', () => isiId(ctx));
   }
   // Halaman dan jumlah baris (default 10)
-  const total = state.daftar.length;
+  const list = filteredDaftar();
+  const total = list.length;
   const size = state.pageSize;
   const pages = size ? Math.max(1, Math.ceil(total / size)) : 1;
   if (state.page > pages) state.page = pages;
   const start = size ? (state.page - 1) * size : 0;
-  const pageRows = size ? state.daftar.slice(start, start + size) : state.daftar;
+  const pageRows = size ? list.slice(start, start + size) : list;
+  const sedangFilter = !!(state.kbliFilter || state.search.trim());
+  ctx.content.querySelector('#s-kbli-d').innerHTML = kbliFilterOptions();
 
   // Kolom rata kiri: Kabupaten/Kota, Nama Perusahaan, Kategori Lapangan Usaha, Kegiatan Utama (td-left)
   const rows = pageRows.map((r, i) => `<tr>
@@ -150,7 +183,8 @@ function renderDaftar(ctx) {
     { label: 'No' }, { label: 'NUS' }, { label: 'Kabupaten/Kota' }, { label: 'Nama Perusahaan' },
     { label: 'Kode KBLI' }, { label: 'Kegiatan Utama' },
     { label: 'Tahun Berdiri' }, { label: labelNilai() }, { label: 'Aksi' },
-  ], rows, { id: 's-daftar-table', cls: 'tbl-monitoring', empty: 'Belum ada daftar sampel untuk tahun ini.' });
+  ], rows, { id: 's-daftar-table', cls: 'tbl-monitoring',
+    empty: sedangFilter ? 'Tidak ada data yang cocok dengan filter atau pencarian.' : 'Belum ada daftar sampel untuk tahun ini.' });
 
   const sizeOpts = SIZE_OPTIONS.map((o) => `<option value="${o.v}"${(o.v === 'all' ? 0 : Number(o.v)) === size ? ' selected' : ''}>${o.l}</option>`).join('');
   ctx.content.querySelector('#s-daftar-pager').innerHTML = `
