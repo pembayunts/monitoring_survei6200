@@ -105,13 +105,14 @@ function render(ctx) {
     <td class="num">${r.no}</td><td>${escapeHtml(r.nama_kab)}</td><td>${escapeHtml(r.nama_perusahaan)}</td>
     <td>${escapeHtml(r.kategori || '—')}</td><td>${escapeHtml(r.materi)}</td><td>${escapeHtml(r.hasil_pengecekan)}</td>
     <td><span class="badge ${r.status_tl === 'Selesai' ? 'badge-success' : 'badge-danger'}">${r.status_tl === 'Selesai' ? 'Selesai' : 'Belum'}</span></td>
-    <td>${r.id ? rowActions([
-      { act: 'tl', label: 'Tindak Lanjut', cls: 'btn-primary' },
+    <td class="wrap jawaban-cell">${r.rincian_tl ? `<span class="ket-text">${escapeHtml(r.rincian_tl)}</span>` : '<span class="ket-dash">-</span>'}</td>
+    <td class="tc">${r.id ? rowActions([
+      { act: 'tl', label: 'Tindak Lanjut', icon: 'task', cls: 'btn-act btn-act-tl' },
       { act: 'edit', label: 'Edit' },
-      { act: 'del', label: 'Hapus', cls: 'btn-danger' }], r.id) : '<span class="form-hint">isi ID dulu</span>'}</td></tr>`);
+      { act: 'del', label: 'Hapus' }], r.id) : '<span class="form-hint">isi ID dulu</span>'}</td></tr>`);
   ctx.content.querySelector('#an-table').innerHTML = table([
     { label: 'No' }, { label: 'Kab/Kota' }, { label: 'Nama Perusahaan' }, { label: 'Kategori KBLI' }, { label: 'Materi' },
-    { label: 'Hasil Pengecekan' }, { label: 'Status' }, { label: 'Aksi', align: 'center' },
+    { label: 'Hasil Pengecekan' }, { label: 'Status' }, { label: 'Jawaban Tindak Lanjut' }, { label: 'Aksi', align: 'center' },
   ], rows, { id: 'an-data-table', filtered: !!(state.kode || state.status), empty: state.kode || state.status ? null : 'Belum ada data anomali untuk tahun ini.' });
   renderPager(ctx.content.querySelector('#an-pager'), {
     total: pg.total, page: pg.page, pages: pg.pages, size: state.pageSize,

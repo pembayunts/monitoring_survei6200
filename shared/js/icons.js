@@ -31,6 +31,7 @@ const PATHS = {
   right: '<path d="m9.5 6 6 6-6 6"/>',
   clock: '<circle cx="12" cy="12" r="8.5"/><path d="M12 7.5V12l3 2"/>',
   search: '<circle cx="11" cy="11" r="6.5"/><path d="m20 20-4.2-4.2"/>',
+  task: '<rect x="4" y="4" width="16" height="17" rx="2.5"/><path d="M9 4V3h6v1"/><path d="m8.5 13 2.3 2.3 4.7-4.8"/>',
 };
 
 export function icon(name, size = 18) {

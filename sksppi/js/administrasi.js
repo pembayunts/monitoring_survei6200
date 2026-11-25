@@ -54,9 +54,9 @@ function drawTable(ctx) {
     judul: r.judul, keterangan: r.keterangan, kategori: r.kategori, fileName: r.file_name || '',
   }));
   const rows = hasil.map((r, i) => `<tr>
-    <td class="num">${i + 1}</td><td>${escapeHtml(r.tahun)}</td><td class="wrap" style="min-width:200px"><span style="font-weight:700">${escapeHtml(r.judul)}</span></td>
-    <td><span class="chip line">${escapeHtml(r.kategori)}</span></td><td class="wrap" style="max-width:260px"><span class="ket-text">${escapeHtml(r.keterangan)}</span></td>
-    <td>${escapeHtml((r.updated_at || '').slice(0, 10))}</td>
+    <td class="num tc">${i + 1}</td><td class="tc">${escapeHtml(r.tahun)}</td><td class="wrap" style="min-width:200px"><span style="font-weight:700">${escapeHtml(r.judul)}</span></td>
+    <td class="tc"><span class="chip line">${escapeHtml(r.kategori)}</span></td><td class="wrap" style="max-width:260px"><span class="ket-text">${escapeHtml(r.keterangan)}</span></td>
+    <td class="tc">${escapeHtml((r.updated_at || '').slice(0, 10))}</td>
     <td>${fileLinkHtml(r.file_url, r.file_name || 'arsip.pdf', escapeHtml)}</td>
     <td>${r.id ? rowActions([{ act: 'del', label: 'Hapus', cls: 'btn-danger' }], r.id) : ''}</td></tr>`);
   const cari = !!state.q;

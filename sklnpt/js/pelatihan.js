@@ -92,7 +92,7 @@ function render(ctx) {
     }
     const aksiId = r ? r.rowNumber : `new:${kode}`;
     return `<tr>
-      <td><span class="kab-n">${escapeHtml(nama)}</span></td>
+      <td class="kab-left"><span class="kab-n">${escapeHtml(nama)}</span></td>
       <td class="tc nw">${escapeHtml(r ? formatTanggalIndo(r.tanggal) || DASH : DASH)}</td>
       <td class="tc">${r ? `<span class="chip ${r.metode === 'Online' ? 'mid' : 'ok'}">${escapeHtml(r.metode)}</span>` : DASH}</td>
       <td class="wrap" style="max-width:300px"><span class="ket-text">${escapeHtml(orDash(r && r.keterangan))}</span></td>
