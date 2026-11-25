@@ -69,13 +69,15 @@ export function readValues(root, ids) {
 
 // Tabel HTML. columns: [{ label, align? }]. rows: array string HTML (sudah berisi <td>).
 // empty: keterangan kondisi kosong; filtered: true bila kosong karena filter/pencarian.
-export function table(columns, rowsHtml, { id = '', empty = null, cls = '', filtered = false, emptyTitle = null } = {}) {
+// widths: lebar per kolom (mis. '96px' atau '20%'); null = mengikuti sisa ruang tabel.
+export function table(columns, rowsHtml, { id = '', empty = null, cls = '', filtered = false, emptyTitle = null, widths = null } = {}) {
   const head = columns.map((c) => `<th${c.align ? ` style="text-align:${c.align}"` : ''}>${escapeHtml(c.label)}</th>`).join('');
+  const cols = widths ? `<colgroup>${widths.map((w) => `<col${w ? ` style="width:${w}"` : ''}>`).join('')}</colgroup>` : '';
   const body = rowsHtml.length
     ? rowsHtml.join('')
     : emptyRow(columns.length, { filtered, title: emptyTitle ?? undefined, sub: empty ?? undefined });
   return `<div class="table-wrap"><table class="table${cls ? ` ${cls}` : ''}"${id ? ` id="${id}"` : ''}>
-    <thead><tr>${head}</tr></thead><tbody>${body}</tbody></table></div>`;
+    ${cols}<thead><tr>${head}</tr></thead><tbody>${body}</tbody></table></div>`;
 }
 
 // Tombol aksi kecil untuk baris tabel. data-act dan data-row dipakai untuk event delegation.

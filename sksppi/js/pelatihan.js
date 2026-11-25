@@ -199,7 +199,7 @@ function openUpload(ctx, kode) {
   const nama = ref.kabupaten.find((k) => k.kode === kode)?.nama || kode;
   const m = openModal({
     title: `Upload Laporan — ${nama}`,
-    bodyHtml: field('Pilih file laporan (.pdf)', '<input type="file" id="u-file" class="form-control" accept="application/pdf">', { hint: 'Ukuran maksimal 4 MB' }),
+    bodyHtml: field('Pilih file laporan (.pdf)', '<input type="file" id="u-file" class="form-control" accept="application/pdf">', { hint: 'Ukuran maksimal 3 MB' }),
     footHtml: `<button class="btn btn-outline" data-close>Batal</button><button class="btn btn-primary" id="u-save">Upload &amp; Simpan</button>`,
   });
   const btn = m.foot.querySelector('#u-save');

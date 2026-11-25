@@ -32,15 +32,15 @@ export async function init(ctx) {
       <button class="btn btn-primary" id="s-add">${icon('plus')}Tambah Sampel</button>
       <button class="btn btn-outline" id="s-refresh">${icon('refresh')}Refresh</button>
       <button class="btn btn-outline" id="s-xls">${icon('download')}Download Excel</button>`)}
-    <div style="display:grid;grid-template-columns:1fr 280px;gap:16px;align-items:start">
+    <div class="sampel-layout">
       <div class="card">
         <div class="card-title">Daftar Sampel <span id="s-total" class="badge badge-primary" style="margin-left:6px"></span></div>
         <div id="s-table"></div>
         <div id="s-pager" class="pager"></div>
       </div>
-      <div>
+      <div class="sampel-side">
         <div class="card"><div class="card-title">Per Kabupaten</div><div id="s-kab-stats" class="small-list"></div></div>
-        <div class="card" style="margin-top:14px"><div class="card-title">Per Jenis LNPRT</div><div id="s-jenis-stats" class="small-list"></div></div>
+        <div class="card"><div class="card-title">Per Jenis LNPRT</div><div id="s-jenis-stats" class="small-list"></div></div>
       </div>
     </div>
     <div class="card" style="margin-top:16px">
@@ -112,15 +112,15 @@ function renderSampelRows(ctx) {
 
   const rows = pageRows.map((r) => `<tr>
       <td class="tc">${escapeHtml(r.tahun)}</td><td>${escapeHtml(r.triwulan)}</td><td class="tc">${escapeHtml(r.nus)}</td>
-      <td>${escapeHtml(r.kabupaten)}</td><td>${escapeHtml(r.namaLNPRT)}</td><td>${escapeHtml(r.jenisLembaga)}</td>
+      <td class="wrap">${escapeHtml(r.kabupaten)}</td><td class="wrap">${escapeHtml(r.namaLNPRT)}</td><td class="wrap">${escapeHtml(r.jenisLembaga)}</td>
       <td class="tc"><span class="badge ${r.statusSampel === 'Aktif' ? 'badge-success' : 'badge-warning'}">${escapeHtml(r.statusSampel)}</span></td>
-      <td>${escapeHtml(r.keterangan)}</td>
-      <td class="tc">${rowActions([{ act: 'edit', label: 'Edit' }, { act: 'del', label: 'Hapus', cls: 'btn-danger' }], r.rowNumber)}</td>
+      <td class="wrap ket-cell"><span class="ket-text">${escapeHtml(r.keterangan)}</span></td>
+      <td class="tc">${rowActions([{ act: 'edit', label: 'Edit' }, { act: 'del', label: 'Hapus' }], r.rowNumber)}</td>
     </tr>`);
   ctx.content.querySelector('#s-table').innerHTML = table(
     [{ label: 'Tahun' }, { label: 'Triwulan' }, { label: 'NUS' }, { label: 'Kabupaten/Kota' }, { label: 'Nama LNPRT' },
       { label: 'Jenis LNPRT' }, { label: 'Status' }, { label: 'Keterangan' }, { label: 'Aksi' }],
-    rows, { id: 's-data-table', cls: 'tbl-sampel', filtered: !!(state.kode || state.search),
+    rows, { id: 's-data-table', cls: 'tbl-sampel', widths: ['72px', '110px', '64px', '170px', null, '190px', '96px', null, '176px'], filtered: !!(state.kode || state.search),
       empty: state.kode || state.search ? null : 'Belum ada data sampel untuk periode ini.' });
 
   // Pilihan jumlah baris dan navigasi halaman

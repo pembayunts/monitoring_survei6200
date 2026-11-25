@@ -166,7 +166,7 @@ function openUpload(ctx, row) {
   const m = openModal({
     title: 'Upload Laporan PDF',
     bodyHtml: `<div class="form-hint" style="margin-bottom:10px">${escapeHtml(row.kabupaten)} — ${escapeHtml(formatTanggalIndo(row.tanggal))}</div>
-      ${field('Pilih file laporan kegiatan (.pdf)', '<input type="file" id="u-file" class="form-control" accept="application/pdf">', { hint: 'Ukuran maksimal 4 MB' })}`,
+      ${field('Pilih file laporan kegiatan (.pdf)', '<input type="file" id="u-file" class="form-control" accept="application/pdf">', { hint: 'Ukuran maksimal 3 MB' })}`,
     footHtml: `<button class="btn btn-outline" data-close>Batal</button><button class="btn btn-primary" id="u-save">Upload &amp; Simpan</button>`,
   });
   const btn = m.foot.querySelector('#u-save');

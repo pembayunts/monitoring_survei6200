@@ -78,7 +78,7 @@ function openForm(ctx) {
       ${field('Judul Surat / Materi', input('f-judul', { placeholder: 'Masukkan judul arsip' }), { required: true })}
       ${field('Kategori', select('f-kat', options(ref.kategoriArsip, ref.kategoriArsip[0])), { required: true })}
       ${field('Keterangan Tambahan', textarea('f-ket', '', { rows: 2 }))}
-      ${field('File Arsip', `<input type="file" id="f-file" class="form-control" accept="${ARSIP_ACCEPT}">`, { hint: 'PDF, Excel (xls, xlsx, xlsm, csv), Word (doc, docx), PowerPoint (ppt, pptx), gambar (png, jpg, jpeg), txt. Maksimal 4 MB', required: true })}`,
+      ${field('File Arsip', `<input type="file" id="f-file" class="form-control" accept="${ARSIP_ACCEPT}">`, { hint: 'PDF, Excel (xls, xlsx, xlsm, csv), Word (doc, docx), PowerPoint (ppt, pptx), gambar (png, jpg, jpeg), txt, ZIP, RAR. Maksimal 3 MB', required: true })}`,
     footHtml: `<button class="btn btn-outline" data-close>Batal</button><button class="btn btn-primary" id="f-save">Upload &amp; Simpan</button>`,
   });
   const btn = m.foot.querySelector('#f-save');

@@ -16,6 +16,8 @@ const KIND_WORDS = {
   word: 'word doc docx',
   ppt: 'ppt pptx powerpoint presentasi',
   image: 'gambar image jpg jpeg png',
+  zip: 'zip arsip terkompres kompresi',
+  rar: 'rar arsip terkompres kompresi',
   file: 'file',
 };
 
