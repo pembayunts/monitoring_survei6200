@@ -713,6 +713,12 @@ table.table.tbl-anomali th, table.table.tbl-anomali td { padding-left: 9px; padd
 table.table.tbl-anomali .row-acts { gap: 6px; }
 table.table.tbl-anomali .row-acts .btn { padding: 0 10px; }
 
+/* Daftar Anomali SKSPPI: No, Kategori KBLI, Materi, Status, Aksi rata tengah horizontal dan vertikal (header dan isi) */
+table.table.tbl-anomali th, table.table.tbl-anomali td.ctr { vertical-align: middle; }
+table.table.tbl-anomali th { text-align: center !important; }
+table.table.tbl-anomali td.ctr { text-align: center !important; }
+table.table.tbl-anomali td.ctr .row-acts { justify-content: center; }
+
 /* Kab/Kota: rata kiri horizontal, rata tengah vertikal */
 table.table td.kab-left { text-align: left; vertical-align: middle; }
 .jawaban-cell { min-width: 170px; max-width: 260px; }

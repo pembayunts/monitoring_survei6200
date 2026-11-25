@@ -399,11 +399,14 @@ export function resumeLoaderIfPending() {
   showLoader({ prefix: pending, ...target });
 }
 
-// Transisi yang memakai animasi pemuatan (lihat Revisi tambahan: penyesuaian loading).
+// Transisi yang memakai animasi pemuatan: beranda -> dashboard, dan antarmodul SKLNPT <-> SKSPPI.
 export function isAnimatedTransition(fromPath, toPath) {
   const fromRoot = fromPath === '/' || fromPath === '/index.html';
   if (fromRoot) return true;
-  return fromPath.startsWith('/sksppi/') && toPath.startsWith('/sklnpt/');
+  // Perpindahan antarmodul (SKSPPI <-> SKLNPT) memakai animasi; halaman di dalam modul tidak.
+  const modul = (p) => (p.startsWith('/sksppi/') ? 'sksppi' : p.startsWith('/sklnpt/') ? 'sklnpt' : null);
+  const dari = modul(fromPath), ke = modul(toPath);
+  return !!dari && !!ke && dari !== ke;
 }
 
 function installNavInterceptor() {

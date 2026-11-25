@@ -102,17 +102,17 @@ function render(ctx) {
   const pg = paginate(list, state.page, state.pageSize);
   state.page = pg.page;
   const rows = pg.rows.map((r) => `<tr>
-    <td class="num">${r.no}</td><td class="kab-left">${escapeHtml(r.nama_kab)}</td><td class="wrap" style="max-width:210px">${escapeHtml(r.nama_perusahaan)}</td>
-    <td>${escapeHtml(r.kategori || '—')}</td><td class="wrap" style="max-width:150px">${escapeHtml(r.materi)}</td><td class="wrap" style="max-width:300px"><span class="ket-text">${escapeHtml(r.hasil_pengecekan)}</span></td>
-    <td><span class="badge ${r.status_tl === 'Selesai' ? 'badge-success' : 'badge-danger'}">${r.status_tl === 'Selesai' ? 'Selesai' : 'Belum'}</span></td>
+    <td class="ctr">${r.no}</td><td class="kab-left">${escapeHtml(r.nama_kab)}</td><td class="wrap" style="max-width:210px">${escapeHtml(r.nama_perusahaan)}</td>
+    <td class="ctr">${escapeHtml(r.kategori || '—')}</td><td class="wrap ctr" style="max-width:150px">${escapeHtml(r.materi)}</td><td class="wrap" style="max-width:300px"><span class="ket-text">${escapeHtml(r.hasil_pengecekan)}</span></td>
+    <td class="ctr"><span class="badge ${r.status_tl === 'Selesai' ? 'badge-success' : 'badge-danger'}">${r.status_tl === 'Selesai' ? 'Selesai' : 'Belum'}</span></td>
     <td class="wrap jawaban-cell">${r.rincian_tl ? `<span class="ket-text">${escapeHtml(r.rincian_tl)}</span>` : '<span class="ket-dash">-</span>'}</td>
-    <td class="tc">${r.id ? rowActions([
+    <td class="ctr">${r.id ? rowActions([
       { act: 'tl', label: 'Tindak Lanjut', icon: 'task', cls: 'btn-act btn-act-tl' },
       { act: 'edit', label: 'Edit' },
       { act: 'del', label: 'Hapus' }], r.id) : '<span class="form-hint">isi ID dulu</span>'}</td></tr>`);
   ctx.content.querySelector('#an-table').innerHTML = table([
-    { label: 'No' }, { label: 'Kab/Kota' }, { label: 'Nama Perusahaan' }, { label: 'Kategori KBLI' }, { label: 'Materi' },
-    { label: 'Hasil Pengecekan' }, { label: 'Status' }, { label: 'Jawaban Tindak Lanjut' }, { label: 'Aksi', align: 'center' },
+    { label: 'No', align: 'center' }, { label: 'Kab/Kota' }, { label: 'Nama Perusahaan' }, { label: 'Kategori KBLI', align: 'center' }, { label: 'Materi', align: 'center' },
+    { label: 'Hasil Pengecekan' }, { label: 'Status', align: 'center' }, { label: 'Jawaban Tindak Lanjut' }, { label: 'Aksi', align: 'center' },
   ], rows, { id: 'an-data-table', cls: 'tbl-anomali', filtered: !!(state.kode || state.status), empty: state.kode || state.status ? null : 'Belum ada data anomali untuk tahun ini.' });
   renderPager(ctx.content.querySelector('#an-pager'), {
     total: pg.total, page: pg.page, pages: pg.pages, size: state.pageSize,
