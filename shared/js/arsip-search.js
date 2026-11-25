@@ -20,11 +20,13 @@ const KIND_WORDS = {
 };
 
 // fields: teks yang boleh dicari (judul, keterangan, kategori, nama file, ...).
+// Format file mengikuti tampilan tabel: bila nama file kosong, tabel menampilkan "arsip.pdf".
 export function cocokArsip(query, { fileName = '', ...fields }) {
   const q = String(query || '').trim().toLowerCase();
   if (!q) return true;
-  const kind = kindOf(fileName);
-  const ext = (String(fileName).match(/\.([a-z0-9]+)$/i) || [])[1] || '';
+  const shown = fileName || 'arsip.pdf';
+  const kind = kindOf(shown);
+  const ext = (String(shown).match(/\.([a-z0-9]+)$/i) || [])[1] || '';
   const hay = [...Object.values(fields), fileName, ext, kind, KIND_WORDS[kind]]
     .map((v) => String(v ?? '').toLowerCase()).join(' | ');
   return q.split(/\s+/).every((tok) => hay.includes(tok));
