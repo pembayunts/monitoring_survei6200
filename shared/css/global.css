@@ -710,7 +710,7 @@ table.table.tbl-monitoring tbody tr:hover { background: var(--hover-row); }
 
 /* Kab/Kota: rata kiri horizontal, rata tengah vertikal */
 table.table td.kab-left { text-align: left; vertical-align: middle; }
-.jawaban-cell { min-width: 200px; max-width: 320px; }
+.jawaban-cell { min-width: 170px; max-width: 260px; }
 
 /* Daftar Sampel SKLNPT: tabel memakai lebar penuh; Keterangan mendapat sisa ruang; Edit dan Hapus berdampingan */
 .sampel-layout { display: grid; grid-template-columns: minmax(0, 1fr); gap: 16px; align-items: start; }

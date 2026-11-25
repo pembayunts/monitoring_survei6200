@@ -102,8 +102,8 @@ function render(ctx) {
   const pg = paginate(list, state.page, state.pageSize);
   state.page = pg.page;
   const rows = pg.rows.map((r) => `<tr>
-    <td class="num">${r.no}</td><td>${escapeHtml(r.nama_kab)}</td><td>${escapeHtml(r.nama_perusahaan)}</td>
-    <td>${escapeHtml(r.kategori || '—')}</td><td>${escapeHtml(r.materi)}</td><td>${escapeHtml(r.hasil_pengecekan)}</td>
+    <td class="num">${r.no}</td><td class="kab-left">${escapeHtml(r.nama_kab)}</td><td class="wrap" style="max-width:210px">${escapeHtml(r.nama_perusahaan)}</td>
+    <td>${escapeHtml(r.kategori || '—')}</td><td class="wrap" style="max-width:150px">${escapeHtml(r.materi)}</td><td class="wrap" style="max-width:300px"><span class="ket-text">${escapeHtml(r.hasil_pengecekan)}</span></td>
     <td><span class="badge ${r.status_tl === 'Selesai' ? 'badge-success' : 'badge-danger'}">${r.status_tl === 'Selesai' ? 'Selesai' : 'Belum'}</span></td>
     <td class="wrap jawaban-cell">${r.rincian_tl ? `<span class="ket-text">${escapeHtml(r.rincian_tl)}</span>` : '<span class="ket-dash">-</span>'}</td>
     <td class="tc">${r.id ? rowActions([
