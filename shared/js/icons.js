@@ -29,7 +29,8 @@ const PATHS = {
   chev: '<path d="m7 10 5 5 5-5"/>',
   left: '<path d="m14.5 6-6 6 6 6"/>',
   right: '<path d="m9.5 6 6 6-6 6"/>',
-  clock: '<circle cx="12" cy="12" r="8.5"/><path d="M12 7.5V12l3 2"/>',
+  // jam dinding (gaya garis; sumber: shared/icons/wall-clock.svg)
+  clock: '<path d="M9.5 3.5 12 5l2.5-1.5"/><circle cx="12" cy="13" r="8"/><path d="M12 13V8.6"/><path d="M12 13l3 2"/><path d="M12 6.4v.9M12 18.7v.9M5.4 13h.9M17.7 13h.9"/>',
   search: '<circle cx="11" cy="11" r="6.5"/><path d="m20 20-4.2-4.2"/>',
   task: '<rect x="4" y="4" width="16" height="17" rx="2.5"/><path d="M9 4V3h6v1"/><path d="m8.5 13 2.3 2.3 4.7-4.8"/>',
 };

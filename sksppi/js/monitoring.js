@@ -88,7 +88,7 @@ function renderUpdate(ctx, lastUpdate) {
   const el = ctx.content.querySelector('#m-update');
   el.style.display = 'block';
   el.innerHTML = lastUpdate
-    ? `<span style="color:var(--primary-dark);font-weight:600">🕐 Terakhir Update: ${escapeHtml(lastUpdate)}</span>`
+    ? `<span class="upd-chip"><span class="upd-ico">${icon('clock', 18)}</span><span class="upd-text"><span class="upd-label">Terakhir Update</span><b>${escapeHtml(lastUpdate)}</b></span></span>`
     : '<span style="color:var(--text-2)">Belum ada data untuk tahun ini</span>';
 }
 

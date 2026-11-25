@@ -23,12 +23,12 @@ export async function init(ctx) {
     </div>
     ${filterBar(`
       <select class="form-select" id="a-tahun" style="width:120px">${options(ref.tahunOptions, state.tahun)}</select>
-      <select class="form-select" id="a-triwulan" style="width:150px">${options(ref.triwulan, state.triwulan)}</select>
+      <select class="form-select" id="a-triwulan" style="width:150px">${options(triwulanList(state.tahun), state.triwulan)}</select>
       <button class="btn btn-primary" id="a-add">${icon('plus')}Tambah Admin</button>
       <button class="btn btn-outline" id="a-refresh">${icon('refresh')}Refresh</button>`)}
     <div class="card"><div class="card-title">Daftar Admin</div><div id="a-table"></div></div>`;
 
-  ctx.content.querySelector('#a-tahun').addEventListener('change', (e) => { state.tahun = e.target.value; load(ctx); });
+  ctx.content.querySelector('#a-tahun').addEventListener('change', (e) => { state.tahun = e.target.value; syncTriwulan(ctx); load(ctx); });
   ctx.content.querySelector('#a-triwulan').addEventListener('change', (e) => { state.triwulan = e.target.value; load(ctx); });
   ctx.content.querySelector('#a-refresh').addEventListener('click', () => load(ctx));
   ctx.content.querySelector('#a-add').addEventListener('click', () => openForm(ctx, null));
@@ -37,6 +37,14 @@ export async function init(ctx) {
     del: (row) => removeRow(ctx, row),
   });
   await load(ctx);
+}
+
+// Pilihan triwulan mengikuti tahun: Tambahan hanya untuk 2026 (sama dengan menu Sampel).
+function syncTriwulan(ctx) {
+  const el = ctx.content.querySelector('#a-triwulan');
+  const daftar = triwulanList(state.tahun);
+  el.innerHTML = options(daftar, state.triwulan);
+  if (!daftar.includes(state.triwulan)) { state.triwulan = 'Triwulan IV'; el.value = state.triwulan; }
 }
 
 async function load(ctx) {
@@ -64,11 +72,14 @@ function openForm(ctx, row) {
       ${field('Kabupaten/Kota', select('f-kab', kabOptions(ref.kabupatenMonitoring, r.kode || '', '-- Pilih --')), { required: true })}
       <div style="display:grid;grid-template-columns:1fr 1fr;gap:12px">
         ${field('Tahun', select('f-tahun', options(ref.tahunOptions, r.tahun || state.tahun)))}
-        ${field('Triwulan', select('f-triwulan', options(ref.triwulan, r.triwulan || state.triwulan)))}
+        ${field('Triwulan', select('f-triwulan', options(triwulanList(r.tahun || state.tahun), r.triwulan || state.triwulan)))}
       </div>
       ${field('Nama Admin', input('f-nama', { value: r.namaAdmin || '' }), { required: true })}
       ${field('Email BPS', input('f-email', { type: 'email', value: r.email || '' }), { required: true })}`,
     footHtml: `<button class="btn btn-outline" data-close>Batal</button><button class="btn btn-primary" id="f-save">Simpan</button>`,
+  });
+  m.body.querySelector('#f-tahun').addEventListener('change', (e) => {
+    m.body.querySelector('#f-triwulan').innerHTML = options(triwulanList(e.target.value), 'Triwulan IV');
   });
   const btn = m.foot.querySelector('#f-save');
   btn.addEventListener('click', guardSubmit(btn, async () => {
