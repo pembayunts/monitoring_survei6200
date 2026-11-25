@@ -201,7 +201,7 @@ function formSampel(row) {
     ${field('Triwulan', select('f-triwulan', options(triwulanList(r.tahun || state.tahun), r.triwulan || state.triwulan)), { required: true })}
   </div>
   ${field('Kabupaten/Kota', select('f-kab', kabOptions(ref.kabupatenMonitoring, r.kode || '', '-- Pilih --')), { required: true })}
-  ${field('NUS', input('f-nus', { value: row ? r.nus : 'Otomatis', disabled: true }), { hint: 'Diisi otomatis, urut per tahun dan triwulan' })}
+  ${field('NUS', input('f-nus', { value: row ? r.nus : 'Otomatis', disabled: true }), { hint: 'Diisi otomatis, urut per tahun dan triwulan. Triwulan Tambahan mulai dari 145.' })}
   ${field('Nama LNPRT', input('f-nama', { value: r.namaLNPRT || '', placeholder: 'Nama LNPRT' }), { required: true })}
   ${field('Jenis LNPRT', select('f-jenis', options(ref.jenisLembaga, r.jenisLembaga || '')), { required: true })}
   ${field('Status Sampel', select('f-status', options(ref.statusSampel, r.statusSampel || 'Aktif')))}
