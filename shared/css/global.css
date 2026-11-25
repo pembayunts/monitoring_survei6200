@@ -736,7 +736,7 @@ table.table.tbl-sampel td .row-acts .btn { white-space: nowrap; }
 .search-input::-webkit-search-cancel-button { cursor: pointer; }
 
 /* sel tabel dan komponen pendukung (desain lokal) */
-.row-acts { display: flex; gap: 6px; justify-content: center; flex-wrap: wrap; }
+.row-acts { display: flex; gap: 8px; justify-content: center; flex-wrap: nowrap; }
 .btn-act-soft { background: var(--gray-light); color: var(--text); border-color: transparent; }
 .btn-act-soft:hover:not(:disabled) { background: var(--primary-soft); color: var(--primary-dark); }
 .chip.line { background: transparent; box-shadow: inset 0 0 0 1px var(--border-strong); color: var(--text-2); }
