@@ -6,6 +6,11 @@
   "spreadsheetId": "1X4SwCKEUNljau1sVCGyGZVGBrDQf7hea",
   "envSpreadsheet": "SKSPPI_SPREADSHEET_URL",
   "envDriveFolder": "SKSPPI_DRIVE_FOLDER_URL",
+  "_drive": "Folder Google Drive per jenis dokumen. Folder utama (SKSPPI_DRIVE_FOLDER_URL) hanya untuk database spreadsheet.",
+  "driveFolders": {
+    "arsip": "1q8p9GQP6g043Ohl0pUzygndyoLCftJgY",
+    "laporan": "1PBJT6lyeXqEi1esWZA9_y0UOwqK4UON6"
+  },
   "sheets": {
     "monitoring": "Monitoring",
     "sampel": "Sampel",
