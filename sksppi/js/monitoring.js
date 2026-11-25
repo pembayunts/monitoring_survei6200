@@ -9,10 +9,11 @@ import { escapeHtml, formatAngka, formatPersen2, persenOf, badgeClassPersen } fr
 import { options, filterBar, table, field, input, readValues, rowActions, onRowAction } from '/shared/js/forms.js';
 import { openModal, toast } from '/shared/js/ui.js';
 import { exportTableToExcel, exportElementToPdf } from '/shared/js/export.js';
-import { renderChoropleth } from '/shared/js/map.js';
+import { renderProgressMap, legendHtml } from '/shared/js/kmap.js';
+import { progressKpiHtml } from '/shared/js/kpi.js';
 
 let ref = null;
-let state = { tahun: '', rows: [], summary: null };
+let state = { tahun: '', rows: [], summary: null, mapMetric: 'cacah' };
 
 export async function init(ctx) {
   ref = await loadRef('sksppi');
@@ -25,16 +26,30 @@ export async function init(ctx) {
       <button class="btn btn-primary" id="m-refresh">Refresh</button>
       <button class="btn btn-outline" id="m-xls">Unduh Excel</button>
       <button class="btn btn-outline" id="m-pdf">Unduh PDF</button>`)}
-    <div class="stat-grid" id="m-kpi"></div>
+    <div class="g-hero">
+      <section class="card map-card">
+        <div class="card-h">
+          <div><h2 class="card-t">Peta progres per kabupaten/kota</h2>
+            <p class="card-s">Progress <span id="m-map-label">Pencacahan</span> SKSPPI · arahkan kursor ke wilayah untuk rincian</p></div>
+          <div class="seg" id="m-map-seg" role="tablist"><button class="on" data-m="cacah">Pencacahan</button><button data-m="olah">Pengolahan</button></div>
+        </div>
+        <div id="m-map"></div>
+        <div class="legend-wrap">${legendHtml()}</div>
+      </section>
+      <div class="stack" id="m-kpi"></div>
+    </div>
     <div id="m-update" class="card" style="margin-top:14px;padding:12px 16px;display:none"></div>
     <div class="card" id="m-card" style="margin-top:14px">
       <div class="card-title">Tabel Monitoring per Kabupaten/Kota</div>
       <div id="m-table"></div>
-    </div>
-    <div class="grid-2" style="margin-top:16px">
-      <div class="card map-card"><div class="card-title">Progress Pencacahan SKSPPI</div><div id="m-map-p" class="map-box"></div></div>
-      <div class="card map-card"><div class="card-title">Progress Pengolahan SKSPPI</div><div id="m-map-g" class="map-box"></div></div>
     </div>`;
+
+  ctx.content.querySelectorAll('#m-map-seg button').forEach((b) => b.addEventListener('click', () => {
+    state.mapMetric = b.dataset.m;
+    ctx.content.querySelectorAll('#m-map-seg button').forEach((x) => x.classList.toggle('on', x === b));
+    ctx.content.querySelector('#m-map-label').textContent = b.dataset.m === 'olah' ? 'Pengolahan' : 'Pencacahan';
+    renderMaps(ctx);
+  }));
 
   ctx.content.querySelector('#m-tahun').addEventListener('change', (e) => { state.tahun = e.target.value; load(ctx); });
   ctx.content.querySelector('#m-refresh').addEventListener('click', () => load(ctx));
@@ -78,14 +93,14 @@ const pctOfRow = (r, kind) => (kind === 'C'
 
 function renderKpi(ctx) {
   const s = state.summary;
-  const cards = [
-    ['Target Pencacahan', formatAngka(s.targetPencacahan), `Realisasi ${formatAngka(s.realisasiPencacahan)}`],
-    ['% Pencacahan', formatPersen2(persenOf(s.realisasiPencacahan, s.targetPencacahan)), 'Se-Kalimantan Tengah'],
-    ['Target Pengolahan', formatAngka(s.targetPengolahan), `Realisasi ${formatAngka(s.realisasiPengolahan)}`],
-    ['% Pengolahan', formatPersen2(persenOf(s.realisasiPengolahan, s.targetPengolahan)), 'Se-Kalimantan Tengah'],
-  ];
-  ctx.content.querySelector('#m-kpi').innerHTML = cards.map(([l, v, sub]) =>
-    `<div class="stat"><div class="stat-label">${escapeHtml(l)}</div><div class="stat-value">${escapeHtml(v)}</div><div class="form-hint">${escapeHtml(sub)}</div></div>`).join('');
+  const pc = persenOf(s.realisasiPencacahan, s.targetPencacahan);
+  const po = persenOf(s.realisasiPengolahan, s.targetPengolahan);
+  ctx.content.querySelector('#m-kpi').innerHTML = [
+    progressKpiHtml({ label: '% Pencacahan', value: formatPersen2(pc), pct: pc,
+      note: `Realisasi <b class="num">${formatAngka(s.realisasiPencacahan)}</b> dari target <b class="num">${formatAngka(s.targetPencacahan)}</b><br>se-Kalimantan Tengah` }),
+    progressKpiHtml({ label: '% Pengolahan', value: formatPersen2(po), pct: po,
+      note: `Realisasi <b class="num">${formatAngka(s.realisasiPengolahan)}</b> dari target <b class="num">${formatAngka(s.targetPengolahan)}</b><br>se-Kalimantan Tengah` }),
+  ].join('');
 }
 
 function renderTable(ctx) {
@@ -109,12 +124,14 @@ function renderTable(ctx) {
 }
 
 function renderMaps(ctx) {
-  renderChoropleth(ctx.content.querySelector('#m-map-p'),
-    state.rows.map((r) => ({ kabupaten: r.nama_kab, pct: pctOfRow(r, 'C') })), { label: 'Pencacahan', decimals: 2 })
-    .catch((e) => toast(`Peta gagal: ${e.message}`, 'error'));
-  renderChoropleth(ctx.content.querySelector('#m-map-g'),
-    state.rows.map((r) => ({ kabupaten: r.nama_kab, pct: pctOfRow(r, 'O') })), { label: 'Pengolahan', decimals: 2 })
-    .catch((e) => toast(`Peta gagal: ${e.message}`, 'error'));
+  const kind = state.mapMetric === 'olah' ? 'O' : 'C';
+  renderProgressMap(ctx.content.querySelector('#m-map'), state.rows.map((r) => ({
+    nama: r.nama_kab, p: pctOfRow(r, kind),
+    rowsTip: [
+      ['Pencacahan', `${r.realisasi_pencacahan}/${r.target_pencacahan} · ${formatPersen2(pctOfRow(r, 'C'))}`],
+      ['Pengolahan', `${r.realisasi_pengolahan}/${r.target_pengolahan} · ${formatPersen2(pctOfRow(r, 'O'))}`],
+    ],
+  })));
 }
 
 function openEdit(ctx, kode) {

@@ -10,46 +10,36 @@
   <link rel="stylesheet" href="/pages/landing/landing.css" />
 </head>
 <body class="landing">
-  <header class="landing-header">
-    <div class="landing-wrap header-inner">
-      <div class="logo-mark" aria-hidden="true">BPS</div>
-      <div>
-        <div class="header-title">Monitoring Survei Neraca</div>
-        <div class="header-sub">BPS Provinsi Kalimantan Tengah</div>
-      </div>
+  <div class="lp-shell">
+    <header class="lp-top">
+      <a class="brand" href="/" aria-label="Beranda">
+        <span class="logo-mark" aria-hidden="true">BPS</span>
+        <span><span class="brand-t">Monitoring Survei Neraca</span><span class="brand-s">BPS Provinsi Kalimantan Tengah</span></span>
+      </a>
       <div class="spacer"></div>
       <button type="button" class="theme-toggle" aria-label="Ganti tema"></button>
-    </div>
-  </header>
+    </header>
 
-  <main class="landing-wrap hero">
-    <h1>Selamat Datang di Dashboard Monitoring Survei Neraca BPS Kalimantan Tengah</h1>
-    <p class="hero-sub">Sistem Monitoring Kegiatan Survei Neraca untuk mendukung pemantauan, pengelolaan, dan evaluasi pelaksanaan kegiatan statistik di lingkungan BPS Provinsi Kalimantan Tengah.</p>
+    <main class="lp">
+      <section class="lp-copy">
+        <h1>Dashboard Monitoring Survei Neraca</h1>
+        <p class="lp-where">BPS Provinsi Kalimantan Tengah</p>
+        <nav class="doors" aria-label="Pilih dashboard">
+          <a class="door" href="/sklnpt/pages/dashboard.html" aria-label="Buka Dashboard SKLNPT" title="Buka Dashboard SKLNPT">
+            <span><h2>SKLNPT</h2><p>Survei Khusus Lembaga Nonprofit yang Melayani Rumah Tangga</p></span>
+            <span class="door-go" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M5 12h14M13 6l6 6-6 6"/></svg></span>
+          </a>
+          <a class="door" href="/sksppi/pages/monitoring.html" aria-label="Buka Dashboard SKSPPI" title="Buka Dashboard SKSPPI">
+            <span><h2>SKSPPI</h2><p>Survei Khusus Studi Penyusunan Perubahan Inventori</p></span>
+            <span class="door-go" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M5 12h14M13 6l6 6-6 6"/></svg></span>
+          </a>
+        </nav>
+      </section>
+      <section class="lp-map" id="lp-map" aria-label="Peta wilayah kerja BPS Provinsi Kalimantan Tengah"></section>
+    </main>
 
-    <section class="cards" aria-label="Pilihan dashboard">
-      <article class="dash-card">
-        <div class="card-icon" aria-hidden="true">
-          <svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="7" height="9" rx="1"/><rect x="14" y="3" width="7" height="5" rx="1"/><rect x="14" y="12" width="7" height="9" rx="1"/><rect x="3" y="16" width="7" height="5" rx="1"/></svg>
-        </div>
-        <h2>Dashboard Monitoring SKLNPT</h2>
-        <p>Sistem monitoring kegiatan Survei Khusus Lembaga Nonprofit yang Melayani Rumah Tangga (SKLNPT).</p>
-        <a class="btn btn-primary btn-block" href="/sklnpt/pages/dashboard.html">Buka Dashboard SKLNPT</a>
-      </article>
-
-      <article class="dash-card">
-        <div class="card-icon" aria-hidden="true">
-          <svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M3 3v18h18"/><path d="M7 15l4-4 3 3 5-6"/></svg>
-        </div>
-        <h2>Dashboard Monitoring SKSPPI</h2>
-        <p>Sistem monitoring kegiatan Survei Khusus Studi Penyusunan Perubahan Inventori (SKSPPI).</p>
-        <a class="btn btn-primary btn-block" href="/sksppi/pages/monitoring.html">Buka Dashboard SKSPPI</a>
-      </article>
-    </section>
-  </main>
-
-  <footer class="landing-footer">
-    <div class="landing-wrap" id="copyright">© 2026 BPS Provinsi Kalimantan Tengah</div>
-  </footer>
+    <footer class="lp-foot" id="copyright">© 2026 BPS Provinsi Kalimantan Tengah</footer>
+  </div>
 
   <script type="module" src="/pages/landing/landing.js"></script>
 </body>

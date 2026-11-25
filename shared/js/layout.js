@@ -22,6 +22,12 @@ const dashKey = body.dataset.dashboard;
 const pageKey = body.dataset.page;
 
 const SIDEBAR_KEY = 'sidebar-collapsed';
+
+// Pilihan survei di header (segmen SKLNPT | SKSPPI).
+const SURVEY_LINKS = [
+  { key: 'sklnpt', label: 'SKLNPT', href: '/sklnpt/pages/dashboard.html' },
+  { key: 'sksppi', label: 'SKSPPI', href: '/sksppi/pages/monitoring.html' },
+];
 const mobileMQ = window.matchMedia('(max-width: 860px)');
 
 // Membuat sidebar + header di dalam #app.
@@ -56,6 +62,7 @@ function renderShell(dash, activeKey) {
           <button type="button" class="menu-toggle" id="menuToggle">${icon('menu')}</button>
           <div class="crumb">${escapeHtml(dash.short)} &nbsp;›&nbsp; <strong>${escapeHtml(current ? current.label : '')}</strong></div>
           <div class="spacer"></div>
+          <nav class="seg switch" aria-label="Pilih survei">${SURVEY_LINKS.map((s) => `<a href="${s.href}" class="${s.key === dash.key ? 'on' : ''}"${s.key === dash.key ? ' aria-current="page"' : ''}>${s.label}</a>`).join('')}</nav>
           ${themeToggleHtml()}
           <a class="btn btn-outline btn-sm" href="/">${icon('home', 16)} Beranda</a>
         </header>

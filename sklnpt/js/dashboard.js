@@ -9,11 +9,12 @@ import { escapeHtml, formatAngka, badgeClassPersen, formatPersen2, persenOf } fr
 import { options, filterBar, field, input, readValues, rowActions, onRowAction, triwulanList } from '/shared/js/forms.js';
 import { openModal, toast } from '/shared/js/ui.js';
 import { exportTableToExcel, exportElementToPdf } from '/shared/js/export.js';
-import { renderChoropleth } from '/shared/js/map.js';
+import { renderProgressMap, legendHtml } from '/shared/js/kmap.js';
+import { progressKpiHtml, countKpiHtml } from '/shared/js/kpi.js';
 
 const DEFAULT_TAHUN = '2026';
 const DEFAULT_TRIWULAN = 'Tambahan';
-let state = { tahun: DEFAULT_TAHUN, triwulan: DEFAULT_TRIWULAN, rows: [], periode: null };
+let state = { tahun: DEFAULT_TAHUN, triwulan: DEFAULT_TRIWULAN, rows: [], periode: null, mapMetric: 'cacah' };
 
 function pct(real, target) { return target > 0 ? Math.round((real / target) * 100) : 0; }
 
@@ -37,7 +38,18 @@ export async function init(ctx) {
       <button class="btn btn-primary" id="dash-refresh">Refresh</button>
       <button class="btn btn-outline" id="dash-xls">Export Excel</button>
       <button class="btn btn-outline" id="dash-pdf">Export PDF</button>`)}
-    <div class="stat-grid" id="dash-stats"></div>
+    <div class="g-hero">
+      <section class="card map-card">
+        <div class="card-h">
+          <div><h2 class="card-t">Peta progres per kabupaten/kota</h2>
+            <p class="card-s">Progress <span id="dash-map-label">Pencacahan</span> SKLNPT · arahkan kursor ke wilayah untuk rincian</p></div>
+          <div class="seg" id="dash-map-seg" role="tablist"><button class="on" data-m="cacah">Pencacahan</button><button data-m="olah">Pengolahan</button></div>
+        </div>
+        <div id="dash-map"></div>
+        <div class="legend-wrap">${legendHtml()}</div>
+      </section>
+      <div class="stack" id="dash-stats"></div>
+    </div>
     <div id="dash-update" class="card" style="margin-top:14px;padding:12px 16px;display:none"></div>
     <div class="card" id="dash-table-card" style="margin-top:14px">
       <div class="card-title" style="text-align:center;display:flex;align-items:center;justify-content:center;min-height:36px">Tabel Monitoring Per Kabupaten/Kota</div>
@@ -46,13 +58,14 @@ export async function init(ctx) {
       </p>
       <div id="dash-table"></div>
       <p class="form-hint" style="margin-top:10px">Pencacahan: submitted by pencacah · Pengolahan: approved/completed by admin kab</p>
-    </div>
-    <div class="grid-2" style="display:grid;grid-template-columns:1fr 1fr;gap:16px;margin-top:16px">
-      <div class="card map-card"><div class="card-title">Progress Pencacahan SKLNPT</div>
-        <div id="map-pencacahan" class="map-box"></div></div>
-      <div class="card map-card"><div class="card-title">Progress Pengolahan SKLNPT</div>
-        <div id="map-pengolahan" class="map-box"></div></div>
     </div>`;
+
+  ctx.content.querySelectorAll('#dash-map-seg button').forEach((b) => b.addEventListener('click', () => {
+    state.mapMetric = b.dataset.m;
+    ctx.content.querySelectorAll('#dash-map-seg button').forEach((x) => x.classList.toggle('on', x === b));
+    ctx.content.querySelector('#dash-map-label').textContent = b.dataset.m === 'olah' ? 'Pengolahan' : 'Pencacahan';
+    drawMaps(ctx);
+  }));
 
   const tahunEl = ctx.content.querySelector('#dash-tahun');
   const triEl = ctx.content.querySelector('#dash-triwulan');
@@ -117,18 +130,16 @@ function totals(rows) {
 
 function renderStats(ctx) {
   const t = totals(state.rows);
-  const pc = formatPersen2(persenOf(t.rc, t.tc));
-  const po = formatPersen2(persenOf(t.ro, t.to));
-  const cards = [
-    ['Target Pencacahan', formatAngka(t.tc), `Realisasi: ${formatAngka(t.rc)}`],
-    ['% Pencacahan', pc, 'Se-Kalimantan Tengah'],
-    ['Target Pengolahan', formatAngka(t.to), `Realisasi: ${formatAngka(t.ro)}`],
-    ['% Pengolahan', po, 'Se-Kalimantan Tengah'],
-    ['Fenomena SKLNPT', formatAngka(t.rf), `Target: ${formatAngka(t.tf)}`],
-  ];
-  ctx.content.querySelector('#dash-stats').innerHTML = cards.map(([l, v, s]) =>
-    `<div class="stat"><div class="stat-label">${escapeHtml(l)}</div><div class="stat-value">${escapeHtml(v)}</div><div class="form-hint">${escapeHtml(s)}</div></div>`
-  ).join('');
+  const pc = persenOf(t.rc, t.tc);
+  const po = persenOf(t.ro, t.to);
+  ctx.content.querySelector('#dash-stats').innerHTML = [
+    progressKpiHtml({ label: '% Pencacahan', value: formatPersen2(pc), pct: pc,
+      note: `Realisasi <b class="num">${formatAngka(t.rc)}</b> dari target <b class="num">${formatAngka(t.tc)}</b><br>se-Kalimantan Tengah` }),
+    progressKpiHtml({ label: '% Pengolahan', value: formatPersen2(po), pct: po,
+      note: `Realisasi <b class="num">${formatAngka(t.ro)}</b> dari target <b class="num">${formatAngka(t.to)}</b><br>se-Kalimantan Tengah` }),
+    countKpiHtml({ label: 'Fenomena SKLNPT', value: formatAngka(t.rf),
+      note: `Target <b class="num">${formatAngka(t.tf)}</b> · ${state.rows.length} kabupaten/kota` }),
+  ].join('');
 }
 
 function renderTable(ctx) {
@@ -196,12 +207,18 @@ function renderTable(ctx) {
 
 function drawMaps(ctx) {
   // Peta memakai persentase asli (bukan dibulatkan) agar warna sesuai progres sebenarnya
-  const pencacahan = state.rows.map((d) => ({ kabupaten: d.kabupaten, pct: persenOf(d.realisasiCacah, d.targetCacah) }));
-  const pengolahan = state.rows.map((d) => ({ kabupaten: d.kabupaten, pct: persenOf(d.realisasiOlah, d.targetOlah) }));
-  renderChoropleth(ctx.content.querySelector('#map-pencacahan'), pencacahan, { label: 'Pencacahan' })
-    .catch((e) => toast(`Peta pencacahan gagal: ${e.message}`, 'error'));
-  renderChoropleth(ctx.content.querySelector('#map-pengolahan'), pengolahan, { label: 'Pengolahan' })
-    .catch((e) => toast(`Peta pengolahan gagal: ${e.message}`, 'error'));
+  const olah = state.mapMetric === 'olah';
+  renderProgressMap(ctx.content.querySelector('#dash-map'), state.rows.map((d) => {
+    const pc = persenOf(d.realisasiCacah, d.targetCacah), po = persenOf(d.realisasiOlah, d.targetOlah);
+    return {
+      nama: d.kabupaten, p: olah ? po : pc,
+      rowsTip: [
+        ['Pencacahan', `${d.realisasiCacah}/${d.targetCacah} · ${formatPersen2(pc)}`],
+        ['Pengolahan', `${d.realisasiOlah}/${d.targetOlah} · ${formatPersen2(po)}`],
+        ['Fenomena', `${d.realisasiFenomena}/${d.targetFenomena}`],
+      ],
+    };
+  }));
 }
 
 function openEdit(ctx, kode) {
