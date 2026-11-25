@@ -10,9 +10,10 @@ import { options, filterBar, table, field, input, select, textarea, readValues, 
 import { icon } from '/shared/js/icons.js';
 import { openModal, toast, confirmDialog } from '/shared/js/ui.js';
 import { validateArsipFile, readAsDataUrl, fileLinkHtml, ARSIP_ACCEPT } from '/shared/js/files.js';
+import { cocokArsip, searchBoxHtml } from '/shared/js/arsip-search.js';
 
 let ref = null;
-let state = { tahun: '2026', rows: [] };
+let state = { tahun: '2026', rows: [], q: '' };
 
 export async function init(ctx) {
   ref = await loadRef('sklnpt');
@@ -21,10 +22,16 @@ export async function init(ctx) {
       <p>Manajemen upload dan penyimpanan dokumen, surat, dan materi (berbagai format file)</p></div>
     ${filterBar(`
       <select class="form-select" id="adm-tahun" style="width:120px">${options(ref.tahunOptions, state.tahun)}</select>
+      ${searchBoxHtml('adm-q')}
       <button class="btn btn-primary" id="adm-add">${icon('plus')}File Baru</button>
       <button class="btn btn-outline" id="adm-refresh">${icon('refresh')}Refresh</button>`)}
     <div class="card"><div class="card-title">Daftar Arsip</div><div id="adm-table"></div></div>`;
 
+  let qTimer = null;
+  ctx.content.querySelector('#adm-q').addEventListener('input', (e) => {
+    clearTimeout(qTimer);
+    qTimer = setTimeout(() => { state.q = e.target.value.trim(); drawTable(ctx); }, 120);
+  });
   ctx.content.querySelector('#adm-tahun').addEventListener('change', (e) => { state.tahun = e.target.value; load(ctx); });
   ctx.content.querySelector('#adm-refresh').addEventListener('click', () => load(ctx));
   ctx.content.querySelector('#adm-add').addEventListener('click', () => openForm(ctx));
@@ -38,17 +45,30 @@ async function load(ctx) {
   try {
     const res = await api('/api/sklnpt/administrasi', { query: { tahun: state.tahun } });
     state.rows = res.data;
-    const rows = state.rows.map((r, i) => `<tr>
-      <td class="num">${i + 1}</td><td>${escapeHtml(r.tahun)}</td><td class="wrap" style="min-width:200px"><span style="font-weight:700">${escapeHtml(r.judul)}</span></td>
-      <td><span class="chip line">${escapeHtml(r.kategori)}</span></td><td class="wrap" style="max-width:260px"><span class="ket-text">${escapeHtml(r.keterangan)}</span></td>
-      <td>${escapeHtml(r.createdAt ? formatTanggalIndo(r.createdAt.slice(0, 10)) : '')}</td>
-      <td>${fileLinkHtml(r.fileUrl, r.fileName || 'arsip.pdf', escapeHtml)}</td>
-      <td>${rowActions([{ act: 'del', label: 'Hapus', cls: 'btn-danger' }], r.rowNumber)}</td></tr>`);
-    ctx.content.querySelector('#adm-table').innerHTML = table(
-      [{ label: 'No' }, { label: 'Tahun' }, { label: 'Judul Arsip' }, { label: 'Kategori' }, { label: 'Keterangan' },
-        { label: 'Tanggal Upload' }, { label: 'File' }, { label: 'Aksi' }].map((c) => ({ ...c, align: 'center' })),
-      rows, { empty: 'Belum ada arsip yang diunggah untuk tahun ini.' });
+    drawTable(ctx);
   } catch (e) { toast(`Gagal memuat arsip: ${e.message}`, 'error'); }
+}
+
+// Tabel dari seluruh data arsip yang dimuat, difilter oleh kata kunci pencarian.
+function drawTable(ctx) {
+  const hasil = state.rows.filter((r) => cocokArsip(state.q, {
+    judul: r.judul, keterangan: r.keterangan, kategori: r.kategori, fileName: r.fileName || '',
+  }));
+  const rows = hasil.map((r, i) => `<tr>
+    <td class="num">${i + 1}</td><td>${escapeHtml(r.tahun)}</td><td class="wrap" style="min-width:200px"><span style="font-weight:700">${escapeHtml(r.judul)}</span></td>
+    <td><span class="chip line">${escapeHtml(r.kategori)}</span></td><td class="wrap" style="max-width:260px"><span class="ket-text">${escapeHtml(r.keterangan)}</span></td>
+    <td>${escapeHtml(r.createdAt ? formatTanggalIndo(r.createdAt.slice(0, 10)) : '')}</td>
+    <td>${fileLinkHtml(r.fileUrl, r.fileName || 'arsip.pdf', escapeHtml)}</td>
+    <td>${rowActions([{ act: 'del', label: 'Hapus', cls: 'btn-danger' }], r.rowNumber)}</td></tr>`);
+  const cari = !!state.q;
+  ctx.content.querySelector('#adm-table').innerHTML = table(
+    [{ label: 'No' }, { label: 'Tahun' }, { label: 'Judul Arsip' }, { label: 'Kategori' }, { label: 'Keterangan' },
+      { label: 'Tanggal Upload' }, { label: 'File' }, { label: 'Aksi' }].map((c) => ({ ...c, align: 'center' })),
+    rows, {
+      filtered: cari,
+      emptyTitle: cari ? 'Arsip tidak ditemukan' : null,
+      empty: cari ? 'Coba kata kunci lain atau periksa tahun yang dipilih.' : 'Belum ada arsip yang diunggah untuk tahun ini.',
+    });
 }
 
 function openForm(ctx) {

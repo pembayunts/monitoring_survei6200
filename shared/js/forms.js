@@ -69,11 +69,11 @@ export function readValues(root, ids) {
 
 // Tabel HTML. columns: [{ label, align? }]. rows: array string HTML (sudah berisi <td>).
 // empty: keterangan kondisi kosong; filtered: true bila kosong karena filter/pencarian.
-export function table(columns, rowsHtml, { id = '', empty = null, cls = '', filtered = false } = {}) {
+export function table(columns, rowsHtml, { id = '', empty = null, cls = '', filtered = false, emptyTitle = null } = {}) {
   const head = columns.map((c) => `<th${c.align ? ` style="text-align:${c.align}"` : ''}>${escapeHtml(c.label)}</th>`).join('');
   const body = rowsHtml.length
     ? rowsHtml.join('')
-    : emptyRow(columns.length, { filtered, sub: empty ?? undefined });
+    : emptyRow(columns.length, { filtered, title: emptyTitle ?? undefined, sub: empty ?? undefined });
   return `<div class="table-wrap"><table class="table${cls ? ` ${cls}` : ''}"${id ? ` id="${id}"` : ''}>
     <thead><tr>${head}</tr></thead><tbody>${body}</tbody></table></div>`;
 }
