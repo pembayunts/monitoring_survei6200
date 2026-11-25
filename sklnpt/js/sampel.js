@@ -120,7 +120,7 @@ function renderSampelRows(ctx) {
   ctx.content.querySelector('#s-table').innerHTML = table(
     [{ label: 'Tahun' }, { label: 'Triwulan' }, { label: 'NUS' }, { label: 'Kabupaten/Kota' }, { label: 'Nama LNPRT' },
       { label: 'Jenis LNPRT' }, { label: 'Status' }, { label: 'Keterangan' }, { label: 'Aksi' }],
-    rows, { id: 's-data-table', cls: 'tbl-sampel', widths: ['72px', '110px', '64px', '170px', null, '190px', '96px', null, '176px'], filtered: !!(state.kode || state.search),
+    rows, { id: 's-data-table', cls: 'tbl-sampel', widths: ['64px', null, '60px', null, null, null, null, null, '156px'], filtered: !!(state.kode || state.search),
       empty: state.kode || state.search ? null : 'Belum ada data sampel untuk periode ini.' });
 
   // Pilihan jumlah baris dan navigasi halaman
