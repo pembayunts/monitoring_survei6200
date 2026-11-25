@@ -10,6 +10,7 @@ import { options, kabOptions, filterBar, table, field, input, select, textarea, 
 import { openModal, toast, confirmDialog } from '/shared/js/ui.js';
 import { exportRowsToExcel } from '/shared/js/export.js';
 import { formatPersen2 } from '/shared/js/helpers.js';
+import { icon } from '/shared/js/icons.js';
 
 const DEFAULT_TAHUN = '2026';
 const DEFAULT_TRIWULAN = 'Tambahan';
@@ -28,9 +29,9 @@ export async function init(ctx) {
       <select class="form-select" id="s-triwulan" style="width:150px"></select>
       <select class="form-select" id="s-kab" style="width:220px">${kabOptions(ref.kabupatenMonitoring, '', 'Semua Kab/Kota')}</select>
       <input class="form-control" id="s-search" type="text" placeholder="Cari nama LNPRT..." style="width:200px">
-      <button class="btn btn-primary" id="s-add">Tambah Sampel</button>
-      <button class="btn btn-outline" id="s-refresh">Refresh</button>
-      <button class="btn btn-outline" id="s-xls">Download Excel</button>`)}
+      <button class="btn btn-primary" id="s-add">${icon('plus')}Tambah Sampel</button>
+      <button class="btn btn-outline" id="s-refresh">${icon('refresh')}Refresh</button>
+      <button class="btn btn-outline" id="s-xls">${icon('download')}Download Excel</button>`)}
     <div style="display:grid;grid-template-columns:1fr 280px;gap:16px;align-items:start">
       <div class="card">
         <div class="card-title">Daftar Sampel <span id="s-total" class="badge badge-primary" style="margin-left:6px"></span></div>
@@ -119,7 +120,8 @@ function renderSampelRows(ctx) {
   ctx.content.querySelector('#s-table').innerHTML = table(
     [{ label: 'Tahun' }, { label: 'Triwulan' }, { label: 'NUS' }, { label: 'Kabupaten/Kota' }, { label: 'Nama LNPRT' },
       { label: 'Jenis LNPRT' }, { label: 'Status' }, { label: 'Keterangan' }, { label: 'Aksi' }],
-    rows, { id: 's-data-table', cls: 'tbl-sampel', empty: 'Belum ada data sampel untuk filter ini.' });
+    rows, { id: 's-data-table', cls: 'tbl-sampel', filtered: !!(state.kode || state.search),
+      empty: state.kode || state.search ? null : 'Belum ada data sampel untuk periode ini.' });
 
   // Pilihan jumlah baris dan navigasi halaman
   const sizeOpts = SIZE_OPTIONS.map((o) => `<option value="${o.v}"${(o.v === 'all' ? 0 : Number(o.v)) === size ? ' selected' : ''}>${o.l}</option>`).join('');

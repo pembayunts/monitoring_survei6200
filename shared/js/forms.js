@@ -4,6 +4,8 @@
 // Semua teks dari database di-escape agar aman.
 // ============================================================
 import { escapeHtml } from './helpers.js';
+import { icon } from './icons.js';
+import { emptyRow } from './empty.js';
 
 // Opsi <option> dari daftar. items: array; label/value dari fungsi atau kunci objek.
 export function options(items, selected = '', { label = (x) => x, value = (x) => x, placeholder = null } = {}) {
@@ -66,20 +68,31 @@ export function readValues(root, ids) {
 }
 
 // Tabel HTML. columns: [{ label, align? }]. rows: array string HTML (sudah berisi <td>).
-export function table(columns, rowsHtml, { id = '', empty = 'Tidak ada data.', cls = '' } = {}) {
+// empty: keterangan kondisi kosong; filtered: true bila kosong karena filter/pencarian.
+export function table(columns, rowsHtml, { id = '', empty = null, cls = '', filtered = false } = {}) {
   const head = columns.map((c) => `<th${c.align ? ` style="text-align:${c.align}"` : ''}>${escapeHtml(c.label)}</th>`).join('');
   const body = rowsHtml.length
     ? rowsHtml.join('')
-    : `<tr><td colspan="${columns.length}" class="empty">${escapeHtml(empty)}</td></tr>`;
+    : emptyRow(columns.length, { filtered, sub: empty ?? undefined });
   return `<div class="table-wrap"><table class="table${cls ? ` ${cls}` : ''}"${id ? ` id="${id}"` : ''}>
     <thead><tr>${head}</tr></thead><tbody>${body}</tbody></table></div>`;
 }
 
 // Tombol aksi kecil untuk baris tabel. data-act dan data-row dipakai untuk event delegation.
+// Gaya tombol aksi baris (desain lokal): Edit biru muda dengan ikon pensil, Hapus merah dengan ikon tempat sampah.
+const ACT_STYLE = {
+  edit: { cls: 'btn-act btn-act-edit', icon: 'edit' },
+  del: { cls: 'btn-act btn-act-del', icon: 'trash' },
+};
+
 export function rowActions(actions, rowNumber) {
-  return `<div style="display:flex;gap:6px;justify-content:center;flex-wrap:wrap">${actions.map((a) =>
-    `<button type="button" class="btn ${a.cls || 'btn-outline'} btn-sm" data-act="${a.act}" data-row="${rowNumber}">${escapeHtml(a.label)}</button>`
-  ).join('')}</div>`;
+  return `<div class="row-acts">${actions.map((a) => {
+    const st = ACT_STYLE[a.act];
+    // Tombol Edit/Hapus memakai gaya aksi; aksi lain (mis. Tindak Lanjut) tetap memakai cls yang diberikan.
+    const cls = st && (!a.cls || /btn-danger|btn-outline/.test(a.cls)) ? st.cls : (a.cls || 'btn-outline');
+    const ic = a.icon || (st && cls === st.cls ? st.icon : null);
+    return `<button type="button" class="btn ${cls}${st && cls === st.cls ? '' : ' btn-sm'}" data-act="${a.act}" data-row="${rowNumber}">${ic ? icon(ic, 15) : ''}${escapeHtml(a.label)}</button>`;
+  }).join('')}</div>`;
 }
 
 // Pasang event delegation untuk tombol aksi di dalam container.

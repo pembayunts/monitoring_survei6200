@@ -16,6 +16,20 @@ const PATHS = {
   menu: '<path d="M3 6h18M3 12h18M3 18h18"/>',
   sun: '<circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.93 4.93l1.41 1.41M17.66 17.66l1.41 1.41M2 12h2M20 12h2M4.93 19.07l1.41-1.41M17.66 6.34l1.41-1.41"/>',
   moon: '<path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"/>',
+  // ikon aksi tabel dan tombol (gaya garis, sama dengan desain lokal)
+  refresh: '<path d="M20 11.5A8 8 0 0 0 5.6 6.6L4 8.2"/><path d="M4 3.8v4.4h4.4"/><path d="M4 12.5a8 8 0 0 0 14.4 4.9l1.6-1.6"/><path d="M20 20.2v-4.4h-4.4"/>',
+  download: '<path d="M12 3.5v11.5M7 10.5l5 5 5-5"/><path d="M4 17.5v1.5a1.5 1.5 0 0 0 1.5 1.5h13A1.5 1.5 0 0 0 20 19v-1.5"/>',
+  plus: '<path d="M12 5v14M5 12h14"/>',
+  edit: '<path d="M4 20h4L19 9a2.8 2.8 0 0 0-4-4L4 16v4Z"/><path d="m13.5 6.5 4 4"/>',
+  trash: '<path d="M4.5 7h15M9.5 7V4.8h5V7M6.5 7l.8 12.2a1.5 1.5 0 0 0 1.5 1.3h6.4a1.5 1.5 0 0 0 1.5-1.3L17.5 7"/>',
+  file: '<path d="M14 3.5H7a2 2 0 0 0-2 2v13a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2V8.5l-5-5Z"/><path d="M14 3.5v5h5"/>',
+  pdf: '<path d="M14 3.5H7a2 2 0 0 0-2 2v13a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2V8.5l-5-5Z"/><path d="M8.5 13.5h7M8.5 16.5h4.5"/>',
+  upload: '<path d="M12 20.5V9M7 13.5l5-5 5 5"/><path d="M4 6.5V5a1.5 1.5 0 0 1 1.5-1.5h13A1.5 1.5 0 0 1 20 5v1.5"/>',
+  check: '<path d="m5 12.5 4.5 4.5L19 7.5"/>',
+  chev: '<path d="m7 10 5 5 5-5"/>',
+  left: '<path d="m14.5 6-6 6 6 6"/>',
+  right: '<path d="m9.5 6 6 6-6 6"/>',
+  clock: '<circle cx="12" cy="12" r="8.5"/><path d="M12 7.5V12l3 2"/>',
 };
 
 export function icon(name, size = 18) {

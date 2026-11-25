@@ -7,6 +7,7 @@ import { api, guardSubmit } from '/shared/js/api-client.js';
 import { loadRef } from '/shared/js/refs.js';
 import { escapeHtml } from '/shared/js/helpers.js';
 import { options, filterBar, table, field, input, select, textarea, readValues, rowActions, onRowAction } from '/shared/js/forms.js';
+import { icon } from '/shared/js/icons.js';
 import { openModal, toast, confirmDialog } from '/shared/js/ui.js';
 import { validateArsipFile, readAsDataUrl, fileLinkHtml, ARSIP_ACCEPT } from '/shared/js/files.js';
 
@@ -21,8 +22,8 @@ export async function init(ctx) {
     ${filterBar(`
       <label class="form-label" style="margin:0">Tahun:</label>
       <select class="form-select" id="adm-tahun" style="width:130px">${options(ref.tahunOptions, state.tahun)}</select>
-      <button class="btn btn-primary" id="adm-add">+ File Baru</button>
-      <button class="btn btn-outline" id="adm-refresh">Refresh</button>`)}
+      <button class="btn btn-primary" id="adm-add">${icon('plus')}File Baru</button>
+      <button class="btn btn-outline" id="adm-refresh">${icon('refresh')}Refresh</button>`)}
     <div class="card"><div class="card-title">Daftar Arsip</div><div id="adm-table"></div></div>`;
 
   ctx.content.querySelector('#adm-tahun').addEventListener('change', (e) => { state.tahun = e.target.value; load(ctx); });
@@ -37,15 +38,15 @@ async function load(ctx) {
     const res = await api('/api/sksppi/administrasi', { query: { tahun: state.tahun } });
     state.rows = res.data;
     const rows = state.rows.map((r, i) => `<tr>
-      <td class="num">${i + 1}</td><td>${escapeHtml(r.tahun)}</td><td>${escapeHtml(r.judul)}</td>
-      <td>${escapeHtml(r.kategori)}</td><td>${escapeHtml(r.keterangan)}</td>
+      <td class="num">${i + 1}</td><td>${escapeHtml(r.tahun)}</td><td class="wrap" style="min-width:200px"><span style="font-weight:700">${escapeHtml(r.judul)}</span></td>
+      <td><span class="chip line">${escapeHtml(r.kategori)}</span></td><td class="wrap" style="max-width:260px"><span class="ket-text">${escapeHtml(r.keterangan)}</span></td>
       <td>${escapeHtml((r.updated_at || '').slice(0, 10))}</td>
       <td>${fileLinkHtml(r.file_url, r.file_name || 'arsip.pdf', escapeHtml)}</td>
       <td>${r.id ? rowActions([{ act: 'del', label: 'Hapus', cls: 'btn-danger' }], r.id) : ''}</td></tr>`);
     ctx.content.querySelector('#adm-table').innerHTML = table([
       { label: 'No' }, { label: 'Tahun' }, { label: 'Judul' }, { label: 'Kategori' }, { label: 'Keterangan' },
       { label: 'Tanggal Upload' }, { label: 'File' }, { label: 'Aksi' },
-    ].map((c) => ({ ...c, align: 'center' })), rows, { empty: 'Belum ada arsip untuk tahun ini.' });
+    ].map((c) => ({ ...c, align: 'center' })), rows, { empty: 'Belum ada arsip yang diunggah untuk tahun ini.' });
   } catch (e) { toast(`Gagal memuat arsip: ${e.message}`, 'error'); }
 }
 

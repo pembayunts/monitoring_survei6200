@@ -9,8 +9,9 @@ import { api, guardSubmit } from '/shared/js/api-client.js';
 import { loadRef } from '/shared/js/refs.js';
 import { escapeHtml, formatTanggalIndo } from '/shared/js/helpers.js';
 import { options, kabOptions, filterBar, table, field, input, select, textarea, readValues, rowActions, onRowAction } from '/shared/js/forms.js';
+import { icon } from '/shared/js/icons.js';
 import { openModal, toast, confirmDialog } from '/shared/js/ui.js';
-import { validatePdf, readAsDataUrl } from '/shared/js/files.js';
+import { validatePdf, readAsDataUrl, fileLinkHtml } from '/shared/js/files.js';
 
 let ref = null;
 let state = { tahun: '', bahan: null, jadwal: [], laporan: [] };
@@ -25,7 +26,7 @@ export async function init(ctx) {
     ${filterBar(`
       <label class="form-label" style="margin:0">Tahun:</label>
       <select class="form-select" id="p-tahun" style="width:130px">${options(ref.tahunOptions, state.tahun)}</select>
-      <button class="btn btn-outline" id="p-refresh">Refresh</button>`)}
+      <button class="btn btn-outline" id="p-refresh">${icon('refresh')}Refresh</button>`)}
     <div class="card">
       <div class="card-title">Informasi &amp; Bahan Ajar</div>
       <div id="p-bahan"></div>
@@ -120,17 +121,17 @@ function renderTable(ctx) {
   const rows = buildRows().map(({ kode, nama, jadwal, laporan }) => {
     const aksi = [
       { act: 'edit', label: 'Edit' },
-      { act: 'upload', label: laporan && laporan.file_url ? 'Ganti Laporan' : 'Upload Laporan', cls: 'btn-primary' },
+      { act: 'upload', label: laporan && laporan.file_url ? 'Ganti Laporan' : 'Upload Laporan', cls: 'btn-act btn-act-soft', icon: 'upload' },
     ];
-    if (jadwal || (laporan && laporan.file_url)) aksi.push({ act: 'del', label: 'Hapus', cls: 'btn-danger' });
+    if (jadwal || (laporan && laporan.file_url)) aksi.push({ act: 'del', label: 'Hapus' });
     const laporanCell = laporan && laporan.file_url
-      ? `<a href="${escapeHtml(laporan.file_url)}" target="_blank" rel="noopener">${escapeHtml(laporan.file_name || 'Buka PDF')}</a>`
-      : DASH;
+      ? fileLinkHtml(laporan.file_url, laporan.file_name || 'laporan.pdf', escapeHtml)
+      : '<span class="chip line">Belum ada</span>';
     return `<tr>
-      <td>${escapeHtml(nama)}</td>
+      <td><span class="kab-n">${escapeHtml(nama)}</span></td>
       <td>${jadwal ? escapeHtml(formatTanggalIndo(jadwal.tanggal)) : DASH}</td>
-      <td>${jadwal ? `<span class="badge ${jadwal.metode === 'Online' ? 'badge-primary' : 'badge-success'}">${escapeHtml(jadwal.metode)}</span>` : DASH}</td>
-      <td>${escapeHtml(jadwal ? orDash(jadwal.keterangan) : DASH)}</td>
+      <td>${jadwal ? `<span class="chip ${jadwal.metode === 'Online' ? 'mid' : 'ok'}">${escapeHtml(jadwal.metode)}</span>` : DASH}</td>
+      <td class="wrap" style="max-width:300px"><span class="ket-text">${escapeHtml(jadwal ? orDash(jadwal.keterangan) : DASH)}</span></td>
       <td>${laporanCell}</td>
       <td>${rowActions(aksi, kode)}</td></tr>`;
   });

@@ -8,8 +8,9 @@ import { api, guardSubmit } from '/shared/js/api-client.js';
 import { loadRef } from '/shared/js/refs.js';
 import { escapeHtml, formatTanggalIndo } from '/shared/js/helpers.js';
 import { options, kabOptions, filterBar, table, field, select, textarea, readValues, rowActions, onRowAction } from '/shared/js/forms.js';
+import { icon } from '/shared/js/icons.js';
 import { openModal, toast, confirmDialog } from '/shared/js/ui.js';
-import { validatePdf, readAsDataUrl } from '/shared/js/files.js';
+import { validatePdf, readAsDataUrl, fileLinkHtml } from '/shared/js/files.js';
 
 let ref = null;
 let state = { tahun: '', kode: '', rows: [] };
@@ -27,7 +28,7 @@ export async function init(ctx) {
     ${filterBar(`
       <select class="form-select" id="p-tahun" style="width:150px">${options(ref.tahunOptions, state.tahun)}</select>
       <select class="form-select" id="p-kab" style="width:260px">${kabOptions(ref.kabupaten, '', 'Semua Kab/Kota')}</select>
-      <button class="btn btn-outline" id="p-refresh">Refresh</button>`)}
+      <button class="btn btn-outline" id="p-refresh">${icon('refresh')}Refresh</button>`)}
     <div class="card"><div class="card-title">Daftar Jadwal Pelatihan</div><div id="p-table"></div></div>`;
 
   ctx.content.querySelector('#p-tahun').addEventListener('change', (e) => { state.tahun = e.target.value; load(ctx); });
@@ -78,12 +79,12 @@ function render(ctx) {
   const rows = buildRows().map(({ kode, nama, data }) => {
     const r = data;
     const laporanCell = r && r.laporanUrl
-      ? `<a href="${escapeHtml(r.laporanUrl)}" target="_blank" rel="noopener">Lihat laporan</a>`
-      : DASH;
+      ? fileLinkHtml(r.laporanUrl, 'laporan.pdf', escapeHtml)
+      : '<span class="chip line">Belum ada</span>';
     const aksi = [];
     if (r) {
-      aksi.push({ act: 'upload', label: r.laporanUrl ? 'Ganti Laporan' : 'Upload Laporan', cls: 'btn-primary' });
-      if (r.laporanUrl) aksi.push({ act: 'hapus-laporan', label: 'Hapus Laporan', cls: 'btn-danger' });
+      aksi.push({ act: 'upload', label: r.laporanUrl ? 'Ganti Laporan' : 'Upload Laporan', cls: 'btn-act btn-act-soft', icon: 'upload' });
+      if (r.laporanUrl) aksi.push({ act: 'hapus-laporan', label: 'Hapus Laporan', cls: 'btn-act btn-act-del', icon: 'file' });
       aksi.push({ act: 'edit', label: 'Edit' });
       aksi.push({ act: 'del', label: 'Hapus', cls: 'btn-danger' });
     } else {
@@ -91,17 +92,17 @@ function render(ctx) {
     }
     const aksiId = r ? r.rowNumber : `new:${kode}`;
     return `<tr>
-      <td>${escapeHtml(nama)}</td>
+      <td><span class="kab-n">${escapeHtml(nama)}</span></td>
       <td class="tc">${escapeHtml(r ? formatTanggalIndo(r.tanggal) || DASH : DASH)}</td>
-      <td class="tc">${r ? `<span class="badge ${r.metode === 'Online' ? 'badge-primary' : 'badge-success'}">${escapeHtml(r.metode)}</span>` : DASH}</td>
-      <td>${escapeHtml(orDash(r && r.keterangan))}</td>
+      <td class="tc">${r ? `<span class="chip ${r.metode === 'Online' ? 'mid' : 'ok'}">${escapeHtml(r.metode)}</span>` : DASH}</td>
+      <td class="wrap" style="max-width:300px"><span class="ket-text">${escapeHtml(orDash(r && r.keterangan))}</span></td>
       <td>${laporanCell}</td>
       <td>${rowActions(aksi, aksiId)}</td></tr>`;
   });
   ctx.content.querySelector('#p-table').innerHTML = table(
     [{ label: 'Kabupaten/Kota' }, { label: 'Tanggal' }, { label: 'Metode' }, { label: 'Keterangan' },
       { label: 'Laporan (PDF)' }, { label: 'Aksi' }],
-    rows, { cls: 'tbl-pelatihan', empty: 'Tidak ada kabupaten/kota.' });
+    rows, { cls: 'tbl-pelatihan', empty: 'Tidak ada kabupaten/kota untuk filter ini.', filtered: !!state.kode });
 }
 
 function formJadwal(r) {

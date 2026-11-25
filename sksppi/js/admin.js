@@ -6,6 +6,7 @@ import { api, guardSubmit } from '/shared/js/api-client.js';
 import { loadRef } from '/shared/js/refs.js';
 import { escapeHtml } from '/shared/js/helpers.js';
 import { options, kabOptions, filterBar, table, field, input, select, readValues, rowActions, onRowAction } from '/shared/js/forms.js';
+import { icon } from '/shared/js/icons.js';
 import { openModal, toast, confirmDialog } from '/shared/js/ui.js';
 
 let ref = null;
@@ -20,8 +21,8 @@ export async function init(ctx) {
     ${filterBar(`
       <label class="form-label" style="margin:0">Tahun:</label>
       <select class="form-select" id="ad-tahun" style="width:130px">${options(ref.tahunOptions, state.tahun)}</select>
-      <button class="btn btn-primary" id="ad-add">Tambah Admin</button>
-      <button class="btn btn-outline" id="ad-refresh">Refresh</button>`)}
+      <button class="btn btn-primary" id="ad-add">${icon('plus')}Tambah Admin</button>
+      <button class="btn btn-outline" id="ad-refresh">${icon('refresh')}Refresh</button>`)}
     <div class="card"><div class="card-title">Daftar Admin</div><div id="ad-table"></div></div>`;
 
   ctx.content.querySelector('#ad-tahun').addEventListener('change', (e) => { state.tahun = e.target.value; load(ctx); });

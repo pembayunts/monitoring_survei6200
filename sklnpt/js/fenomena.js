@@ -7,6 +7,7 @@ import { api, guardSubmit } from '/shared/js/api-client.js';
 import { loadRef } from '/shared/js/refs.js';
 import { escapeHtml } from '/shared/js/helpers.js';
 import { options, kabOptions, filterBar, table, field, input, select, textarea, readValues, rowActions, onRowAction, triwulanList } from '/shared/js/forms.js';
+import { icon } from '/shared/js/icons.js';
 import { openModal, toast, confirmDialog } from '/shared/js/ui.js';
 import { exportTableToExcel } from '/shared/js/export.js';
 
@@ -23,9 +24,9 @@ export async function init(ctx) {
       <select class="form-select" id="f-tri-s" style="width:150px"></select>
       <select class="form-select" id="f-kab-s" style="width:220px">${kabOptions(ref.kabupatenMonitoring, '', 'Semua Kab/Kota')}</select>
       <select class="form-select" id="f-jenis-s" style="width:260px">${options(ref.jenisLembaga, '', { placeholder: 'Semua Jenis LNPRT' })}</select>
-      <button class="btn btn-primary" id="fn-add">Upload Fenomena</button>
-      <button class="btn btn-outline" id="fn-xls">Download Excel</button>
-      <button class="btn btn-outline" id="fn-refresh">Refresh</button>`)}
+      <button class="btn btn-primary" id="fn-add">${icon('upload')}Upload Fenomena</button>
+      <button class="btn btn-outline" id="fn-xls">${icon('download')}Download Excel</button>
+      <button class="btn btn-outline" id="fn-refresh">${icon('refresh')}Refresh</button>`)}
     <div class="card"><div class="card-title">Daftar Fenomena Lapangan</div><div id="fn-table"></div></div>`;
 
   const tahunEl = ctx.content.querySelector('#f-tahun-s');
@@ -67,7 +68,7 @@ async function load(ctx) {
     ctx.content.querySelector('#fn-table').innerHTML = table(
       [{ label: 'No' }, { label: 'Tahun' }, { label: 'Triwulan' }, { label: 'Kabupaten' }, { label: 'Judul Fenomena' },
         { label: 'Jenis LNPRT' }, { label: 'Tanggal Fenomena' }, { label: 'Link Bukti' }, { label: 'Aksi', align: 'center' }],
-      rows, { id: 'fn-data-table', empty: 'Belum ada fenomena untuk filter ini.' });
+      rows, { id: 'fn-data-table', filtered: !!(state.kode || state.jenis), empty: state.kode || state.jenis ? null : 'Belum ada fenomena untuk periode ini. Unggah fenomena lapangan beserta tautan buktinya.' });
   } catch (e) { toast(`Gagal memuat fenomena: ${e.message}`, 'error'); }
 }
 

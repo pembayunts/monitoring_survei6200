@@ -399,6 +399,13 @@ export function resumeLoaderIfPending() {
   showLoader({ prefix: pending, ...target });
 }
 
+// Transisi yang memakai animasi pemuatan (lihat Revisi tambahan: penyesuaian loading).
+export function isAnimatedTransition(fromPath, toPath) {
+  const fromRoot = fromPath === '/' || fromPath === '/index.html';
+  if (fromRoot) return true;
+  return fromPath.startsWith('/sksppi/') && toPath.startsWith('/sklnpt/');
+}
+
 function installNavInterceptor() {
   if (window.__loaderNavInstalled) return;
   window.__loaderNavInstalled = true;
@@ -409,6 +416,9 @@ function installNavInterceptor() {
     if (url.origin !== window.location.origin) return;
     const target = targetFor(url.pathname);
     if (!target) return;
+    // Animasi hanya untuk tiga transisi: beranda → SKSPPI, beranda → SKLNPT, dan SKSPPI → SKLNPT.
+    // Navigasi lain (menu, tab, SKLNPT → SKSPPI) berjalan langsung tanpa animasi.
+    if (!isAnimatedTransition(window.location.pathname, url.pathname)) return;
     if (window.__loaderActive) { e.preventDefault(); return; }
     if (window.location.pathname === url.pathname) return;
     try { sessionStorage.setItem(PENDING_KEY, target.prefix); } catch { /* abaikan */ }

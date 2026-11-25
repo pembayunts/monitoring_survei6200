@@ -7,6 +7,7 @@ import { api, guardSubmit } from '/shared/js/api-client.js';
 import { loadRef } from '/shared/js/refs.js';
 import { escapeHtml, formatAngka } from '/shared/js/helpers.js';
 import { options, kabOptions, filterBar, table, field, input, select, textarea, readValues, rowActions, onRowAction } from '/shared/js/forms.js';
+import { icon } from '/shared/js/icons.js';
 import { openModal, toast, confirmDialog } from '/shared/js/ui.js';
 import { exportRowsToExcel } from '/shared/js/export.js';
 import { paginate, renderPager } from '/shared/js/pager.js';
@@ -24,9 +25,9 @@ export async function init(ctx) {
       <select class="form-select" id="an-tahun" style="width:120px">${options(ref.tahunOptions, state.tahun)}</select>
       <select class="form-select" id="an-kab" style="width:220px">${kabOptions(ref.kabupaten, '', 'Semua Kab/Kota')}</select>
       <select class="form-select" id="an-status" style="width:180px">${options(ref.statusAnomali, '', { placeholder: 'Semua Status' })}</select>
-      <button class="btn btn-primary" id="an-add">Tambah Anomali</button>
-      <button class="btn btn-outline" id="an-xls">Excel</button>
-      <button class="btn btn-outline" id="an-refresh">Refresh</button>`)}
+      <button class="btn btn-primary" id="an-add">${icon('plus')}Tambah Anomali</button>
+      <button class="btn btn-outline" id="an-xls">${icon('download')}Excel</button>
+      <button class="btn btn-outline" id="an-refresh">${icon('refresh')}Refresh</button>`)}
     <div class="stat-grid" id="an-kpi"></div>
     <div class="card" style="margin-top:14px">
       <div class="card-title">Anomali per Kabupaten/Kota</div>
@@ -111,7 +112,7 @@ function render(ctx) {
   ctx.content.querySelector('#an-table').innerHTML = table([
     { label: 'No' }, { label: 'Kab/Kota' }, { label: 'Nama Perusahaan' }, { label: 'Kategori KBLI' }, { label: 'Materi' },
     { label: 'Hasil Pengecekan' }, { label: 'Status' }, { label: 'Aksi', align: 'center' },
-  ], rows, { id: 'an-data-table', empty: 'Tidak ada data anomali.' });
+  ], rows, { id: 'an-data-table', filtered: !!(state.kode || state.status), empty: state.kode || state.status ? null : 'Belum ada data anomali untuk tahun ini.' });
   renderPager(ctx.content.querySelector('#an-pager'), {
     total: pg.total, page: pg.page, pages: pg.pages, size: state.pageSize,
     onChange: ({ page, size }) => { state.page = page; state.pageSize = size; render(ctx); },

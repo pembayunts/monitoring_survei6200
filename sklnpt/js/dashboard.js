@@ -9,6 +9,8 @@ import { escapeHtml, formatAngka, badgeClassPersen, formatPersen2, persenOf } fr
 import { options, filterBar, field, input, readValues, rowActions, onRowAction, triwulanList } from '/shared/js/forms.js';
 import { openModal, toast } from '/shared/js/ui.js';
 import { exportTableToExcel, exportElementToPdf } from '/shared/js/export.js';
+import { icon } from '/shared/js/icons.js';
+import { emptyRow } from '/shared/js/empty.js';
 import { renderProgressMap, legendHtml } from '/shared/js/kmap.js';
 import { progressKpiHtml, countKpiHtml } from '/shared/js/kpi.js';
 
@@ -35,9 +37,9 @@ export async function init(ctx) {
       <label class="form-label" style="margin:0">Filter:</label>
       <select class="form-select" id="dash-tahun" style="width:120px">${options(years, state.tahun)}</select>
       <select class="form-select" id="dash-triwulan" style="width:150px"></select>
-      <button class="btn btn-primary" id="dash-refresh">Refresh</button>
-      <button class="btn btn-outline" id="dash-xls">Export Excel</button>
-      <button class="btn btn-outline" id="dash-pdf">Export PDF</button>`)}
+      <button class="btn btn-primary" id="dash-refresh">${icon('refresh')}Refresh</button>
+      <button class="btn btn-outline" id="dash-xls">${icon('download')}Export Excel</button>
+      <button class="btn btn-outline" id="dash-pdf">${icon('pdf')}Export PDF</button>`)}
     <div class="g-hero">
       <section class="card map-card">
         <div class="card-h">
@@ -53,9 +55,11 @@ export async function init(ctx) {
     <div id="dash-update" class="card" style="margin-top:14px;padding:12px 16px;display:none"></div>
     <div class="card" id="dash-table-card" style="margin-top:14px">
       <div class="card-title" style="text-align:center;display:flex;align-items:center;justify-content:center;min-height:36px">Tabel Monitoring Per Kabupaten/Kota</div>
-      <p class="form-hint" style="margin-bottom:10px">
-        🟢 Selesai (≥100%) &nbsp; 🟡 Dalam Proses (1–99%) &nbsp; 🔴 Belum Dikerjakan (0%)
-      </p>
+      <div class="legend-status" style="margin-bottom:12px">
+        <span><i class="ok"></i>Selesai (≥100%)</span>
+        <span><i class="mid"></i>Dalam Proses (1–99%)</span>
+        <span><i class="no"></i>Belum Dikerjakan (0%)</span>
+      </div>
       <div id="dash-table"></div>
       <p class="form-hint" style="margin-top:10px">Pencacahan: submitted by pencacah · Pengolahan: approved/completed by admin kab</p>
     </div>`;
@@ -183,8 +187,8 @@ function renderTable(ctx) {
       ${pctCell(pO)}
       <td class="num">${formatAngka(d.realisasiFenomena)}</td><td class="num">${formatAngka(d.targetFenomena)}</td>
       ${pctCell(pF)}
-      <td>${escapeHtml(ket)}</td>
-      <td>${rowActions([{ act: 'edit', label: 'Edit' }], d.kode)}</td>
+      <td>${d.jumlahFenomena ? `<span class="ket-chip">${escapeHtml(ket)}</span>` : `<span class="ket-dash">${escapeHtml(ket)}</span>`}</td>
+      <td>${rowActions([{ act: 'edit', label: 'Edit', icon: 'edit', cls: 'btn-act btn-act-edit' }], d.kode)}</td>
     </tr>`;
   });
   const t = totals(state.rows);
@@ -200,7 +204,7 @@ function renderTable(ctx) {
 
   const body = state.rows.length
     ? rowsHtml.join('')
-    : '<tr><td colspan="13" class="empty">Tidak ada data.</td></tr>' + rowsHtml.slice(-1).join('');
+    : emptyRow(13, { sub: 'Data monitoring untuk periode ini belum tersedia.' }) + rowsHtml.slice(-1).join('');
   ctx.content.querySelector('#dash-table').innerHTML = `<div class="table-wrap"><table class="table tbl-monitoring" id="dash-monitoring-table">
     ${thead}<tbody>${body}</tbody></table></div>`;
 }

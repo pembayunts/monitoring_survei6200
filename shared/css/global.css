@@ -57,7 +57,7 @@
   --sidebar-collapsed-w: 76px;
   --topbar-h: 60px;
   --transition: 0.18s ease;
-  --font: 'Plus Jakarta Sans', 'Inter', system-ui, -apple-system, 'Segoe UI', sans-serif;
+  --font: 'Plus Jakarta Sans', ui-sans-serif, system-ui, 'Segoe UI', sans-serif;
 }
 
 /* Tema gelap: navy-charcoal dengan sentuhan ungu gelap. Tidak memakai hitam pekat. */
@@ -608,3 +608,87 @@ table.table:not(.tbl-monitoring) tbody tr:last-child td { border-bottom: 0; }
   .topbar .t-lbl { display: none; }
   .topbar .crumb { font-size: 12px; }
 }
+
+/* ============================================================
+   REVISI: tombol, tabel, empty state, dan font (adopsi desain lokal)
+   Warna tetap mengikuti tema terang/gelap dan identitas aplikasi.
+   ============================================================ */
+
+/* font: satu sistem tipografi untuk semua kontrol, tabel, dan komponen */
+button, input, select, textarea, optgroup, option, table, th, td, label {
+  font-family: var(--font);
+}
+button, input, select, textarea { letter-spacing: inherit; }
+
+/* tombol: bentuk pil, ikon konsisten */
+.btn {
+  height: 38px; padding: 0 16px; border-radius: 999px; font-weight: 700; font-size: 13px;
+  gap: 8px; border: 1px solid transparent; white-space: nowrap;
+}
+.btn svg { width: 16px; height: 16px; flex: none; }
+.btn-sm { height: 32px; padding: 0 13px; font-size: 12.5px; }
+.btn-primary { box-shadow: none; }
+.btn-outline { background: var(--card-bg); color: var(--text); border-color: var(--border-strong); }
+.btn-outline:hover:not(:disabled) { border-color: var(--primary); color: var(--primary); background: var(--card-bg); }
+.btn-ghost { border-color: var(--border-strong); background: var(--card-bg); color: var(--text); }
+.btn-ghost:hover:not(:disabled) { border-color: var(--primary); color: var(--primary); background: var(--card-bg); }
+
+/* tombol aksi di baris tabel: warna berbeda dari latar tabel agar mudah dikenali */
+.btn-act { height: 30px; padding: 0 12px; font-size: 12px; gap: 6px; }
+.btn-act svg { width: 14px; height: 14px; }
+.btn-act-edit { background: var(--primary-soft); color: var(--primary-dark); border-color: transparent; }
+.btn-act-edit:hover:not(:disabled) { background: var(--primary); color: var(--on-primary); }
+.btn-act-del { background: var(--danger-soft); color: var(--danger); border-color: var(--danger-border); }
+.btn-act-del:hover:not(:disabled) { background: var(--danger); color: #FFFFFF; border-color: var(--danger); }
+
+/* legenda status: titik warna (hijau sesuai, kuning perhatian, merah belum terpenuhi) */
+.legend-status { display: flex; flex-wrap: wrap; gap: 8px 16px; font-size: 12.5px; color: var(--text-2); font-weight: 600; }
+.legend-status span { display: inline-flex; align-items: center; gap: 7px; }
+.legend-status i { width: 9px; height: 9px; border-radius: 50%; display: inline-block; }
+.legend-status .ok { background: var(--success); }
+.legend-status .mid { background: var(--warning); }
+.legend-status .no { background: var(--danger); }
+
+/* tabel monitoring per kabupaten/kota: header dan sel mengikuti desain */
+table.table.tbl-monitoring th {
+  background: var(--zebra); color: var(--text-2); font-size: 12px; font-weight: 700;
+  text-transform: none; letter-spacing: 0; padding: 10px 12px; border-bottom: 1px solid var(--border);
+}
+table.table.tbl-monitoring td { padding: 10px 12px; border-bottom: 1px solid var(--border); }
+table.table.tbl-monitoring tbody tr:nth-child(even) { background: transparent; }
+table.table.tbl-monitoring tbody tr:hover { background: var(--hover-row); }
+.ket-chip {
+  display: inline-flex; align-items: center; height: 24px; padding: 0 10px; border-radius: 999px;
+  font-size: 12px; font-weight: 600; color: var(--text-2); box-shadow: inset 0 0 0 1px var(--border-strong);
+  white-space: nowrap;
+}
+.ket-dash { color: var(--text-2); }
+
+/* empty state: belum ada data dan hasil filter kosong */
+.empty-row td { padding: 0 !important; border-bottom: 0 !important; background: transparent !important; }
+.empty-state { display: grid; justify-items: center; text-align: center; padding: 28px 20px 34px; }
+.empty-art { width: 170px; height: auto; margin-bottom: 6px; overflow: visible; }
+.empty-state h4 { margin: 0; font-size: 15px; font-weight: 800; letter-spacing: -.02em; color: var(--text); }
+.empty-state p { margin: 4px 0 0; color: var(--text-2); font-size: 13px; max-width: 420px; }
+.e-shadow, .e-back { fill: var(--gray-light); }
+.e-card { fill: var(--card-bg); stroke: var(--border-strong); stroke-width: 1.5; }
+.e-line { fill: var(--text); opacity: .85; }
+.e-line2 { fill: var(--gray-light); }
+.e-dot { fill: var(--primary); }
+.e-ring { fill: var(--card-bg); stroke: var(--primary); stroke-width: 4; }
+.e-handle { stroke: var(--primary); stroke-width: 5; stroke-linecap: round; }
+.e-float { animation: efloat 5s ease-in-out infinite; }
+.e-glass { animation: eglass 4s ease-in-out infinite; transform-box: fill-box; transform-origin: center; }
+@keyframes efloat { 0%, 100% { transform: translateY(0); } 50% { transform: translateY(-6px); } }
+@keyframes eglass { 0%, 100% { transform: translate(0, 0) rotate(0); } 33% { transform: translate(-8px, -4px) rotate(-6deg); } 66% { transform: translate(-3px, 3px) rotate(4deg); } }
+
+/* sel tabel dan komponen pendukung (desain lokal) */
+.row-acts { display: flex; gap: 6px; justify-content: center; flex-wrap: wrap; }
+.btn-act-soft { background: var(--gray-light); color: var(--text); border-color: transparent; }
+.btn-act-soft:hover:not(:disabled) { background: var(--primary-soft); color: var(--primary-dark); }
+.chip.line { background: transparent; box-shadow: inset 0 0 0 1px var(--border-strong); color: var(--text-2); }
+.ket-text { color: var(--text-2); line-height: 1.45; }
+.kab-n { font-weight: 700; white-space: nowrap; letter-spacing: -.01em; }
+.table .wrap { white-space: normal; }
+.table td.tc, .table th.tc { text-align: center; }
+.table .mut { color: var(--text-2); }

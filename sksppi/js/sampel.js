@@ -10,6 +10,7 @@ import { api, guardSubmit } from '/shared/js/api-client.js';
 import { loadRef } from '/shared/js/refs.js';
 import { escapeHtml, formatAngka } from '/shared/js/helpers.js';
 import { options, kabOptions, filterBar, table, field, input, select, textarea, readValues, rowActions, onRowAction } from '/shared/js/forms.js';
+import { icon } from '/shared/js/icons.js';
 import { openModal, toast, confirmDialog } from '/shared/js/ui.js';
 import { exportTableToExcel, exportRowsToExcel } from '/shared/js/export.js';
 import { kbliOptions, kbliValueFor, kbliLabel, pisahKbli } from './klasifikasi-kbli.js';
@@ -57,8 +58,8 @@ export async function init(ctx) {
     ${filterBar(`
       <label class="form-label" style="margin:0">Tahun:</label>
       <select class="form-select" id="s-tahun" style="width:130px">${options(ref.tahunOptions, state.tahun)}</select>
-      <button class="btn btn-outline" id="s-refresh">Refresh</button>
-      <button class="btn btn-outline" id="s-xls-a">Excel Alokasi</button>`)}
+      <button class="btn btn-outline" id="s-refresh">${icon('refresh')}Refresh</button>
+      <button class="btn btn-outline" id="s-xls-a">${icon('download')}Excel Alokasi</button>`)}
     <div class="card">
       <div class="card-title">Alokasi Target Sampel per KBLI</div>
       <div id="s-alokasi"></div>
@@ -71,8 +72,8 @@ export async function init(ctx) {
         <select class="form-select" id="s-kab-d" style="width:220px">${kabOptions(ref.kabupaten, '', 'Semua Kab/Kota')}</select>
         <select class="form-select" id="s-kbli-d" style="width:260px">${kbliFilterOptions()}</select>
         <input class="form-control" id="s-search-d" type="search" placeholder="Cari No, NUS, nama, KBLI, kegiatan, dll..." style="width:280px">
-        <button class="btn btn-primary" id="s-add-d">Tambah Sampel</button>
-        <button class="btn btn-outline" id="s-xls-d">Excel Daftar</button>`)}
+        <button class="btn btn-primary" id="s-add-d">${icon('plus')}Tambah Sampel</button>
+        <button class="btn btn-outline" id="s-xls-d">${icon('download')}Excel Daftar</button>`)}
       <div id="s-daftar"></div>
       <div id="s-daftar-pager" class="pager"></div>
     </div>`;
@@ -183,8 +184,8 @@ function renderDaftar(ctx) {
     { label: 'No' }, { label: 'NUS' }, { label: 'Kabupaten/Kota' }, { label: 'Nama Perusahaan' },
     { label: 'Kode KBLI' }, { label: 'Kegiatan Utama' },
     { label: 'Tahun Berdiri' }, { label: labelNilai() }, { label: 'Aksi' },
-  ], rows, { id: 's-daftar-table', cls: 'tbl-monitoring',
-    empty: sedangFilter ? 'Tidak ada data yang cocok dengan filter atau pencarian.' : 'Belum ada daftar sampel untuk tahun ini.' });
+  ], rows, { id: 's-daftar-table', cls: 'tbl-monitoring', filtered: sedangFilter,
+    empty: sedangFilter ? null : 'Belum ada daftar sampel untuk tahun ini.' });
 
   const sizeOpts = SIZE_OPTIONS.map((o) => `<option value="${o.v}"${(o.v === 'all' ? 0 : Number(o.v)) === size ? ' selected' : ''}>${o.l}</option>`).join('');
   ctx.content.querySelector('#s-daftar-pager').innerHTML = `

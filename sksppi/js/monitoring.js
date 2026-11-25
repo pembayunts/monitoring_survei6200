@@ -9,6 +9,7 @@ import { escapeHtml, formatAngka, formatPersen2, persenOf, badgeClassPersen } fr
 import { options, filterBar, table, field, input, readValues, rowActions, onRowAction } from '/shared/js/forms.js';
 import { openModal, toast } from '/shared/js/ui.js';
 import { exportTableToExcel, exportElementToPdf } from '/shared/js/export.js';
+import { icon } from '/shared/js/icons.js';
 import { renderProgressMap, legendHtml } from '/shared/js/kmap.js';
 import { progressKpiHtml } from '/shared/js/kpi.js';
 
@@ -23,9 +24,9 @@ export async function init(ctx) {
     ${filterBar(`
       <label class="form-label" style="margin:0">Tahun:</label>
       <select class="form-select" id="m-tahun" style="width:130px">${options(ref.tahunOptions, state.tahun)}</select>
-      <button class="btn btn-primary" id="m-refresh">Refresh</button>
-      <button class="btn btn-outline" id="m-xls">Unduh Excel</button>
-      <button class="btn btn-outline" id="m-pdf">Unduh PDF</button>`)}
+      <button class="btn btn-primary" id="m-refresh">${icon('refresh')}Refresh</button>
+      <button class="btn btn-outline" id="m-xls">${icon('download')}Unduh Excel</button>
+      <button class="btn btn-outline" id="m-pdf">${icon('pdf')}Unduh PDF</button>`)}
     <div class="g-hero">
       <section class="card map-card">
         <div class="card-h">
@@ -41,6 +42,11 @@ export async function init(ctx) {
     <div id="m-update" class="card" style="margin-top:14px;padding:12px 16px;display:none"></div>
     <div class="card" id="m-card" style="margin-top:14px">
       <div class="card-title">Tabel Monitoring per Kabupaten/Kota</div>
+      <div class="legend-status" style="margin:8px 0 12px">
+        <span><i class="ok"></i>Selesai (≥100%)</span>
+        <span><i class="mid"></i>Dalam Proses (1–99%)</span>
+        <span><i class="no"></i>Belum Dikerjakan (0%)</span>
+      </div>
       <div id="m-table"></div>
     </div>`;
 
@@ -111,7 +117,7 @@ function renderTable(ctx) {
     ${pctCell(pctOfRow(r, 'C'))}
     <td class="num">${formatAngka(r.target_pengolahan)}</td><td class="num">${formatAngka(r.realisasi_pengolahan)}</td>
     ${pctCell(pctOfRow(r, 'O'))}
-    <td>${rowActions([{ act: 'edit', label: 'Edit' }], r.kode_kab)}</td></tr>`);
+    <td>${rowActions([{ act: 'edit', label: 'Edit', icon: 'edit', cls: 'btn-act btn-act-edit' }], r.kode_kab)}</td></tr>`);
   const s = state.summary;
   rows.push(`<tr style="background:var(--primary-soft);font-weight:700"><td colspan="2">TOTAL</td>
     <td class="num">${formatAngka(s.targetPencacahan)}</td><td class="num">${formatAngka(s.realisasiPencacahan)}</td>${pctCell(persenOf(s.realisasiPencacahan, s.targetPencacahan))}

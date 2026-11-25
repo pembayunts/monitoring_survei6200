@@ -7,6 +7,7 @@ import { api, guardSubmit } from '/shared/js/api-client.js';
 import { loadRef } from '/shared/js/refs.js';
 import { escapeHtml } from '/shared/js/helpers.js';
 import { options, kabOptions, filterBar, table, field, input, select, readValues, rowActions, onRowAction, triwulanList } from '/shared/js/forms.js';
+import { icon } from '/shared/js/icons.js';
 import { openModal, toast, confirmDialog } from '/shared/js/ui.js';
 
 let ref = null;
@@ -23,8 +24,8 @@ export async function init(ctx) {
     ${filterBar(`
       <select class="form-select" id="a-tahun" style="width:120px">${options(ref.tahunOptions, state.tahun)}</select>
       <select class="form-select" id="a-triwulan" style="width:150px">${options(ref.triwulan, state.triwulan)}</select>
-      <button class="btn btn-primary" id="a-add">Tambah Admin</button>
-      <button class="btn btn-outline" id="a-refresh">Refresh</button>`)}
+      <button class="btn btn-primary" id="a-add">${icon('plus')}Tambah Admin</button>
+      <button class="btn btn-outline" id="a-refresh">${icon('refresh')}Refresh</button>`)}
     <div class="card"><div class="card-title">Daftar Admin</div><div id="a-table"></div></div>`;
 
   ctx.content.querySelector('#a-tahun').addEventListener('change', (e) => { state.tahun = e.target.value; load(ctx); });
