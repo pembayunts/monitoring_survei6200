@@ -708,6 +708,11 @@ table.table.tbl-monitoring tbody tr:hover { background: var(--hover-row); }
 .btn-act-tl:hover:not(:disabled) { background: var(--primary-2, var(--primary)); color: var(--on-primary); filter: brightness(1.08); }
 @media (max-width: 560px) { .row-acts { flex-wrap: wrap; } }
 
+/* Daftar Anomali SKSPPI: sel lebih rapat agar tiga tombol Aksi muat sebaris di layar desktop */
+table.table.tbl-anomali th, table.table.tbl-anomali td { padding-left: 9px; padding-right: 9px; }
+table.table.tbl-anomali .row-acts { gap: 6px; }
+table.table.tbl-anomali .row-acts .btn { padding: 0 10px; }
+
 /* Kab/Kota: rata kiri horizontal, rata tengah vertikal */
 table.table td.kab-left { text-align: left; vertical-align: middle; }
 .jawaban-cell { min-width: 170px; max-width: 260px; }

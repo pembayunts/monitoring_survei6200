@@ -113,7 +113,7 @@ function render(ctx) {
   ctx.content.querySelector('#an-table').innerHTML = table([
     { label: 'No' }, { label: 'Kab/Kota' }, { label: 'Nama Perusahaan' }, { label: 'Kategori KBLI' }, { label: 'Materi' },
     { label: 'Hasil Pengecekan' }, { label: 'Status' }, { label: 'Jawaban Tindak Lanjut' }, { label: 'Aksi', align: 'center' },
-  ], rows, { id: 'an-data-table', filtered: !!(state.kode || state.status), empty: state.kode || state.status ? null : 'Belum ada data anomali untuk tahun ini.' });
+  ], rows, { id: 'an-data-table', cls: 'tbl-anomali', filtered: !!(state.kode || state.status), empty: state.kode || state.status ? null : 'Belum ada data anomali untuk tahun ini.' });
   renderPager(ctx.content.querySelector('#an-pager'), {
     total: pg.total, page: pg.page, pages: pg.pages, size: state.pageSize,
     onChange: ({ page, size }) => { state.page = page; state.pageSize = size; render(ctx); },
