@@ -64,7 +64,7 @@ function renderShell(dash, activeKey) {
           <div class="spacer"></div>
           <nav class="seg switch" aria-label="Pilih survei">${SURVEY_LINKS.map((s) => `<a href="${s.href}" class="${s.key === dash.key ? 'on' : ''}"${s.key === dash.key ? ' aria-current="page"' : ''}>${s.label}</a>`).join('')}</nav>
           ${themeToggleHtml()}
-          <a class="btn btn-outline btn-sm" href="/">${icon('home', 16)} Beranda</a>
+          <a class="btn btn-outline btn-sm" href="/" aria-label="Beranda">${icon('home', 16)}<span class="t-lbl"> Beranda</span></a>
         </header>
         <main class="content" id="content">
           <div class="loading"><span class="spinner"></span> Memuat halaman…</div>
