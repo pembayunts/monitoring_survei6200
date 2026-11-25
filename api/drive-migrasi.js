@@ -15,7 +15,6 @@ const SHEET_REF = {
 };
 const MAIN = (key) => parseGoogleId(process.env[getDashboardConfig(key).envDriveFolder], 'folder');
 const DEST = (key, t) => parseGoogleId(getDashboardConfig(key).driveFolders[t], 'folder');
-const SPREADSHEET = 'application/vnd.google-apps.spreadsheet';
 
 async function listFolder(drive, folderId) {
   const out = [];
@@ -75,7 +74,10 @@ export default async function handler(req, res) {
         const main = MAIN(it.key);
         const dest = DEST(it.key, it.tujuan);
         const f = await drive.files.get({ fileId: it.fileId, fields: 'id, name, mimeType, parents' });
-        if (f.data.mimeType === SPREADSHEET) { out.push({ id: it.fileId, lewati: 'spreadsheet' }); continue; }
+        // Database spreadsheet (file utama) tidak pernah dipindah. Arsip Office yang dikonversi Drive
+        // juga bertipe spreadsheet/dokumen, jadi hanya ID database yang dilindungi.
+        const db = parseGoogleId(process.env[getDashboardConfig(it.key).envSpreadsheet], 'spreadsheet');
+        if (it.fileId === db) { out.push({ id: it.fileId, lewati: 'database spreadsheet' }); continue; }
         if (!(f.data.parents || []).includes(main)) { out.push({ id: it.fileId, lewati: 'bukan di folder utama', parents: f.data.parents }); continue; }
         const u = await drive.files.update({ fileId: it.fileId, addParents: dest, removeParents: main, fields: 'id, name, parents' });
         out.push({ id: it.fileId, nama: u.data.name, pindah: true, parents: u.data.parents });
