@@ -129,7 +129,7 @@ function renderTable(ctx) {
       : '<span class="chip line">Belum ada</span>';
     return `<tr>
       <td><span class="kab-n">${escapeHtml(nama)}</span></td>
-      <td>${jadwal ? escapeHtml(formatTanggalIndo(jadwal.tanggal)) : DASH}</td>
+      <td class="nw">${jadwal ? escapeHtml(formatTanggalIndo(jadwal.tanggal)) : DASH}</td>
       <td>${jadwal ? `<span class="chip ${jadwal.metode === 'Online' ? 'mid' : 'ok'}">${escapeHtml(jadwal.metode)}</span>` : DASH}</td>
       <td class="wrap" style="max-width:300px"><span class="ket-text">${escapeHtml(jadwal ? orDash(jadwal.keterangan) : DASH)}</span></td>
       <td>${laporanCell}</td>
