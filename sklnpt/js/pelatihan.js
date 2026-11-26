@@ -203,7 +203,7 @@ function openUpload(ctx, row) {
 function renderBahan(ctx) {
   const b = state.bahan || {};
   const link = (b.link_bahan_ajar || '').trim();
-  const isLink = /^https?:///i.test(link);
+  const isLink = /^https?:\/\//i.test(link);
   const el = ctx.content.querySelector('#p-bahan');
   el.innerHTML = `
     <div style="display:grid;grid-template-columns:200px 1fr;gap:10px 16px;align-items:start;margin-bottom:12px">
