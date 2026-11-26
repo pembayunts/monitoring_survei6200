@@ -824,3 +824,7 @@ table.table.tbl-sampel td .row-acts .btn { white-space: nowrap; }
 .table .wrap { white-space: normal; }
 .table td.tc, .table th.tc { text-align: center; }
 .table .mut { color: var(--text-2); }
+
+/* Anomali SKLNPT (Provinsi & Pusat): judul kolom tengah h+v; kolom tertentu isi tengah vertikal */
+#an-data-table th { text-align: center !important; vertical-align: middle; }
+table.table #an-data-table td.vmid, #an-data-table td.vmid { vertical-align: middle; }

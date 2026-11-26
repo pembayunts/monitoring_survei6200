@@ -154,6 +154,12 @@ function renderTable(ctx) {
   const pg = paginate(rows, state.page, state.pageSize);
   state.page = pg.page;
   ctx.content.querySelector('#an-table').innerHTML = table(columns, pg.rows, { id: 'an-data-table', filtered: !!(state.kode || state.status), empty: state.kode || state.status ? null : 'Belum ada data anomali untuk periode ini.' });
+  // Revisi: isi kolom tertentu tengah vertikal (horizontal tetap sesuai kolom)
+  const VMID = new Set(['Tahun', 'Triwulan', 'NUS', 'Kab/Kota', 'Link Fasih-SM', 'Status', 'Aksi']);
+  const vmidIdx = columns.map((c) => VMID.has(c.label));
+  ctx.content.querySelectorAll('#an-data-table tbody tr').forEach((tr) => {
+    [...tr.children].forEach((td, k) => { if (vmidIdx[k]) td.classList.add('vmid'); });
+  });
   renderPager(ctx.content.querySelector('#an-pager'), {
     total: pg.total, page: pg.page, pages: pg.pages, size: state.pageSize,
     onChange: ({ page, size }) => { state.page = page; state.pageSize = size; renderTable(ctx); },
