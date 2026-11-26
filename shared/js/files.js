@@ -88,8 +88,9 @@ export function downloadUrl(url) {
 export function fileLinkHtml(url, filename, escape) {
   if (!url) return '<span class="form-hint">-</span>';
   const esc = escape || ((s) => String(s));
-  const kind = kindOf(filename);
-  const nama = filename || `Arsip ${BADGE[kind].text}`;
+  // Nama kosong (arsip lama): tampilkan jenis file, bukan nama generik.
+  const kind = filename ? kindOf(filename) : 'pdf';
+  const nama = filename || 'Dokumen PDF';
   return `<span class="file-cell">
     <a class="file-icon-link" href="${esc(url)}" target="_blank" rel="noopener" title="Lihat ${esc(nama)}">${fileIconSvg(kind)}</a>
     <span class="file-info">

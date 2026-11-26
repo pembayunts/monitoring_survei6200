@@ -6,7 +6,7 @@
 import { api, guardSubmit } from '/shared/js/api-client.js';
 import { loadRef } from '/shared/js/refs.js';
 import { escapeHtml, formatAngka } from '/shared/js/helpers.js';
-import { options, kabOptions, filterBar, table, field, input, select, textarea, readValues, rowActions, onRowAction } from '/shared/js/forms.js';
+import { options, kabOptions, filterBar, table, field, input, select, textarea, readValues, rowActions, onRowAction, linkFasihHtml } from '/shared/js/forms.js';
 import { icon } from '/shared/js/icons.js';
 import { openModal, toast, confirmDialog } from '/shared/js/ui.js';
 import { exportRowsToExcel } from '/shared/js/export.js';
@@ -103,6 +103,7 @@ function render(ctx) {
   state.page = pg.page;
   const rows = pg.rows.map((r) => `<tr>
     <td class="ctr">${r.no}</td><td class="kab-left">${escapeHtml(r.nama_kab)}</td><td class="wrap" style="max-width:210px">${escapeHtml(r.nama_perusahaan)}</td>
+    <td class="ctr">${linkFasihHtml(r.link_fasih)}</td>
     <td class="ctr">${escapeHtml(r.kategori || '—')}</td><td class="wrap ctr" style="max-width:150px">${escapeHtml(r.materi)}</td><td class="wrap" style="max-width:300px"><span class="ket-text">${escapeHtml(r.hasil_pengecekan)}</span></td>
     <td class="ctr"><span class="badge ${r.status_tl === 'Selesai' ? 'badge-success' : 'badge-danger'}">${r.status_tl === 'Selesai' ? 'Selesai' : 'Belum'}</span></td>
     <td class="wrap jawaban-cell">${r.rincian_tl ? `<span class="ket-text">${escapeHtml(r.rincian_tl)}</span>` : '<span class="ket-dash">-</span>'}</td>
@@ -111,7 +112,7 @@ function render(ctx) {
       { act: 'edit', label: 'Edit' },
       { act: 'del', label: 'Hapus' }], r.id) : '<span class="form-hint">isi ID dulu</span>'}</td></tr>`);
   ctx.content.querySelector('#an-table').innerHTML = table([
-    { label: 'No', align: 'center' }, { label: 'Kab/Kota' }, { label: 'Nama Perusahaan' }, { label: 'Kategori KBLI', align: 'center' }, { label: 'Materi', align: 'center' },
+    { label: 'No', align: 'center' }, { label: 'Kab/Kota' }, { label: 'Nama Perusahaan' }, { label: 'Link Fasih-SM', align: 'center' }, { label: 'Kategori KBLI', align: 'center' }, { label: 'Materi', align: 'center' },
     { label: 'Hasil Pengecekan' }, { label: 'Status', align: 'center' }, { label: 'Jawaban Tindak Lanjut' }, { label: 'Aksi', align: 'center' },
   ], rows, { id: 'an-data-table', cls: 'tbl-anomali', filtered: !!(state.kode || state.status), empty: state.kode || state.status ? null : 'Belum ada data anomali untuk tahun ini.' });
   renderPager(ctx.content.querySelector('#an-pager'), {

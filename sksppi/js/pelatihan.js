@@ -12,6 +12,7 @@ import { options, kabOptions, filterBar, table, field, input, select, textarea, 
 import { icon } from '/shared/js/icons.js';
 import { openModal, toast, confirmDialog } from '/shared/js/ui.js';
 import { validatePdf, readAsDataUrl, fileLinkHtml } from '/shared/js/files.js';
+import { uploaderHtml, mountUploader, postJsonWithProgress } from '/shared/js/uploader.js';
 
 let ref = null;
 let state = { tahun: '', bahan: null, jadwal: [], laporan: [] };
@@ -125,19 +126,19 @@ function renderTable(ctx) {
     ];
     if (jadwal || (laporan && laporan.file_url)) aksi.push({ act: 'del', label: 'Hapus' });
     const laporanCell = laporan && laporan.file_url
-      ? fileLinkHtml(laporan.file_url, laporan.file_name || 'laporan.pdf', escapeHtml)
+      ? fileLinkHtml(laporan.file_url, laporan.file_name, escapeHtml)
       : '<span class="chip line">Belum ada</span>';
     return `<tr>
       <td class="kab-left"><span class="kab-n">${escapeHtml(nama)}</span></td>
-      <td class="nw">${jadwal ? escapeHtml(formatTanggalIndo(jadwal.tanggal)) : DASH}</td>
-      <td>${jadwal ? `<span class="chip ${jadwal.metode === 'Online' ? 'mid' : 'ok'}">${escapeHtml(jadwal.metode)}</span>` : DASH}</td>
+      <td class="ctr nw">${jadwal ? escapeHtml(formatTanggalIndo(jadwal.tanggal)) : DASH}</td>
+      <td class="ctr">${jadwal ? `<span class="chip ${jadwal.metode === 'Online' ? 'mid' : 'ok'}">${escapeHtml(jadwal.metode)}</span>` : DASH}</td>
       <td class="wrap" style="max-width:300px"><span class="ket-text">${escapeHtml(jadwal ? orDash(jadwal.keterangan) : DASH)}</span></td>
-      <td>${laporanCell}</td>
-      <td>${rowActions(aksi, kode)}</td></tr>`;
+      <td class="ctr">${laporanCell}</td>
+      <td class="ctr">${rowActions(aksi, kode)}</td></tr>`;
   });
   ctx.content.querySelector('#p-table').innerHTML = table(
-    [{ label: 'Kabupaten/Kota' }, { label: 'Tanggal' }, { label: 'Metode' }, { label: 'Keterangan' },
-      { label: 'Laporan (PDF)' }, { label: 'Aksi', align: 'center' }],
+    [{ label: 'Kabupaten/Kota' }, { label: 'Tanggal', align: 'center' }, { label: 'Metode', align: 'center' }, { label: 'Keterangan' },
+      { label: 'Laporan (PDF)', align: 'center' }, { label: 'Aksi', align: 'center' }],
     rows, { cls: 'tbl-pelatihan' });
 }
 
@@ -199,21 +200,29 @@ function openUpload(ctx, kode) {
   const nama = ref.kabupaten.find((k) => k.kode === kode)?.nama || kode;
   const m = openModal({
     title: `Upload Laporan — ${nama}`,
-    bodyHtml: field('Pilih file laporan (.pdf)', '<input type="file" id="u-file" class="form-control" accept="application/pdf">', { hint: 'Ukuran maksimal 3 MB' }),
+    bodyHtml: uploaderHtml({ id: 'u-file', accept: 'application/pdf', hint: 'Format PDF, ukuran maksimal 3 MB' }),
     footHtml: `<button class="btn btn-outline" data-close>Batal</button><button class="btn btn-primary" id="u-save">Upload &amp; Simpan</button>`,
   });
+  const up = mountUploader(m.body, { id: 'u-file', validate: validatePdf });
   const btn = m.foot.querySelector('#u-save');
   btn.addEventListener('click', guardSubmit(btn, async () => {
-    const file = m.body.querySelector('#u-file').files[0];
+    const file = up.getFile();
+    if (!file) { toast('Pilih file laporan terlebih dahulu.', 'error'); return; }
+    if (up.isBusy()) return;
     try {
       validatePdf(file);
       const base64 = await readAsDataUrl(file);
-      await api('/api/sksppi/pelatihan', { method: 'POST', body: {
+      up.progress(0);
+      await postJsonWithProgress('/api/sksppi/pelatihan', {
         action: 'uploadLaporan', kodeKab: kode, tahun: state.tahun, fileName: file.name, base64,
-      } });
-      m.close();
+      }, { onProgress: (pct, selesai) => (selesai ? up.processing() : up.progress(pct)) });
+      up.success('Berhasil diunggah dan disimpan');
+      setTimeout(() => m.close(), 900);
       toast('Laporan berhasil diunggah.', 'success');
       await load(ctx);
-    } catch (e) { toast(e.message, 'error'); }
+    } catch (e) {
+      up.failed(e.message);
+      toast(e.message, 'error');
+    }
   }));
 }

@@ -117,3 +117,10 @@ export function filterBar(inner) {
 }
 
 export function fmtDate(v) { return v ? String(v).slice(0, 10) : ''; }
+
+// Tombol Buka Fasih-SM untuk link anomali. Hanya tautan http(s) yang ditampilkan; kosong -> "-".
+export function linkFasihHtml(url) {
+  const u = String(url || '').trim();
+  if (!/^https?:\/\//i.test(u)) return '<span class="ket-dash">-</span>';
+  return `<a class="btn btn-act btn-act-soft" href="${escapeHtml(u)}" target="_blank" rel="noopener" title="Buka tautan Fasih-SM">${icon('file', 13)}Buka Fasih-SM</a>`;
+}

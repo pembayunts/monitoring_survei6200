@@ -7,7 +7,7 @@
 import { api, guardSubmit } from '/shared/js/api-client.js';
 import { loadRef } from '/shared/js/refs.js';
 import { escapeHtml, formatAngka } from '/shared/js/helpers.js';
-import { options, kabOptions, filterBar, table, field, input, select, textarea, readValues, rowActions, onRowAction, triwulanList } from '/shared/js/forms.js';
+import { options, kabOptions, filterBar, table, field, input, select, textarea, readValues, rowActions, onRowAction, triwulanList, linkFasihHtml } from '/shared/js/forms.js';
 import { icon } from '/shared/js/icons.js';
 import { openModal, toast, confirmDialog } from '/shared/js/ui.js';
 import { exportRowsToExcel } from '/shared/js/export.js';
@@ -132,22 +132,22 @@ function renderTable(ctx) {
   let columns;
   let rows;
   if (state.tab === 'pusat') {
-    columns = [{ label: 'Tahun' }, { label: 'Triwulan' }, { label: 'NUS' }, { label: 'Kab/Kota' }, { label: 'Nama LNPRT' },
+    columns = [{ label: 'Tahun' }, { label: 'Triwulan' }, { label: 'NUS' }, { label: 'Kab/Kota' }, { label: 'Nama LNPRT' }, { label: 'Link Fasih-SM', align: 'center' },
       { label: 'Kode Anomali' }, { label: 'Penjelasan' }, { label: 'Tindak Lanjut' }, { label: 'Jawaban TL' },
       { label: 'Status' }, { label: 'Aksi', align: 'center' }];
     rows = state.rows.map((r) => `<tr>
       <td>${escapeHtml(r.tahun)}</td><td>${escapeHtml(r.triwulan)}</td><td>${escapeHtml(r.nus)}</td>
-      <td>${escapeHtml(r.kabupaten)}</td><td>${escapeHtml(r.namaLNPRT)}</td><td>${escapeHtml(r.kodeAnomali)}</td>
-      <td>${escapeHtml(r.penjelasan)}</td><td>${escapeHtml(r.tindakan)}</td><td>${escapeHtml(r.jawabanTL)}</td>
+      <td>${escapeHtml(r.kabupaten)}</td><td class="wrap">${escapeHtml(r.namaLNPRT)}</td><td class="ctr">${linkFasihHtml(r.linkFasih)}</td><td>${escapeHtml(r.kodeAnomali)}</td>
+      <td class="wrap">${escapeHtml(r.penjelasan)}</td><td>${escapeHtml(r.tindakan)}</td><td class="wrap">${escapeHtml(r.jawabanTL)}</td>
       <td>${badge(r.statusTindakLanjut)}</td>
       <td>${rowActions([{ act: 'tl', label: 'Tindak Lanjut', cls: 'btn-primary' }, { act: 'del', label: 'Hapus', cls: 'btn-danger' }], r.rowNumber)}</td></tr>`);
   } else {
-    columns = [{ label: 'Tahun' }, { label: 'Triwulan' }, { label: 'NUS' }, { label: 'Kab/Kota' }, { label: 'Nama Sampel' },
+    columns = [{ label: 'Tahun' }, { label: 'Triwulan' }, { label: 'NUS' }, { label: 'Kab/Kota' }, { label: 'Nama Sampel' }, { label: 'Link Fasih-SM', align: 'center' },
       { label: 'Keterangan Anomali' }, { label: 'Jawaban Tindak Lanjut' }, { label: 'Status' }, { label: 'Aksi', align: 'center' }];
     rows = state.rows.map((r) => `<tr>
       <td>${escapeHtml(r.tahun)}</td><td>${escapeHtml(r.triwulan)}</td><td>${escapeHtml(r.nus)}</td>
-      <td>${escapeHtml(r.kabupaten)}</td><td>${escapeHtml(r.namaLNPRT)}</td><td>${escapeHtml(r.penjelasan)}</td>
-      <td>${escapeHtml(r.jawabanTL)}</td><td>${badge(r.statusTindakLanjut)}</td>
+      <td>${escapeHtml(r.kabupaten)}</td><td class="wrap">${escapeHtml(r.namaLNPRT)}</td><td class="ctr">${linkFasihHtml(r.linkFasih)}</td><td class="wrap">${escapeHtml(r.penjelasan)}</td>
+      <td class="wrap">${escapeHtml(r.jawabanTL)}</td><td>${badge(r.statusTindakLanjut)}</td>
       <td>${rowActions([{ act: 'tl', label: 'Tindak Lanjut', cls: 'btn-primary' }, { act: 'del', label: 'Hapus', cls: 'btn-danger' }], r.rowNumber)}</td></tr>`);
   }
   // Pilihan jumlah baris dan halaman; data yang tampil selalu mengikuti filter yang aktif
@@ -171,7 +171,8 @@ function formAnomali(tab, r) {
         ${field('Kabupaten/Kota', select('f-kab', kabOptions(ref.kabupatenMonitoring, r.kode || '', '-- Pilih --')), { required: true })}
       </div>
       ${field('Nama Sampel', input('f-nama', { value: r.namaLNPRT || '', placeholder: 'Nama LNPRT / sampel' }), { required: true })}
-      ${field('Keterangan Anomali', textarea('f-penjelasan', r.penjelasan || '', { rows: 3, placeholder: 'Jelaskan keterangan anomali yang ditemukan...' }))}`;
+      ${field('Keterangan Anomali', textarea('f-penjelasan', r.penjelasan || '', { rows: 3, placeholder: 'Jelaskan keterangan anomali yang ditemukan...' }))}
+      ${field('Link Fasih-SM', input('f-link', { type: 'url', value: r.linkFasih || '', placeholder: 'https://...' }))}`;
   }
   return `<div style="display:grid;grid-template-columns:1fr 1fr;gap:12px">
       ${field('Tahun', select('f-tahun', options(ref.tahunOptions, r.tahun || state.tahun)))}
@@ -201,7 +202,7 @@ function openForm(ctx, row) {
     footHtml: `<button class="btn btn-outline" data-close>Batal</button><button class="btn btn-primary" id="f-save">Simpan</button>`,
   });
   const ids = tab === 'provinsi'
-    ? ['f-tahun', 'f-triwulan', 'f-nus', 'f-kab', 'f-nama', 'f-penjelasan']
+    ? ['f-tahun', 'f-triwulan', 'f-nus', 'f-kab', 'f-nama', 'f-penjelasan', 'f-link']
     : ['f-tahun', 'f-triwulan', 'f-kab', 'f-nus', 'f-nama', 'f-alamat', 'f-assign', 'f-kode', 'f-penjelasan', 'f-tindakan', 'f-catatan', 'f-link'];
   const btn = m.foot.querySelector('#f-save');
   btn.addEventListener('click', guardSubmit(btn, async () => {

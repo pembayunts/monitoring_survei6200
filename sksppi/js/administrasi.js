@@ -10,6 +10,7 @@ import { options, filterBar, table, field, input, select, textarea, readValues, 
 import { icon } from '/shared/js/icons.js';
 import { openModal, toast, confirmDialog } from '/shared/js/ui.js';
 import { validateArsipFile, readAsDataUrl, fileLinkHtml, ARSIP_ACCEPT } from '/shared/js/files.js';
+import { uploaderHtml, mountUploader, postJsonWithProgress } from '/shared/js/uploader.js';
 import { cocokArsip, searchBoxHtml } from '/shared/js/arsip-search.js';
 
 let ref = null;
@@ -57,7 +58,7 @@ function drawTable(ctx) {
     <td class="num tc">${i + 1}</td><td class="tc">${escapeHtml(r.tahun)}</td><td class="wrap" style="min-width:200px"><span style="font-weight:700">${escapeHtml(r.judul)}</span></td>
     <td class="tc"><span class="chip line">${escapeHtml(r.kategori)}</span></td><td class="wrap" style="max-width:260px"><span class="ket-text">${escapeHtml(r.keterangan)}</span></td>
     <td class="tc">${escapeHtml((r.updated_at || '').slice(0, 10))}</td>
-    <td>${fileLinkHtml(r.file_url, r.file_name || 'arsip.pdf', escapeHtml)}</td>
+    <td>${fileLinkHtml(r.file_url, r.file_name, escapeHtml)}</td>
     <td>${r.id ? rowActions([{ act: 'del', label: 'Hapus', cls: 'btn-danger' }], r.id) : ''}</td></tr>`);
   const cari = !!state.q;
   ctx.content.querySelector('#adm-table').innerHTML = table([
@@ -78,25 +79,33 @@ function openForm(ctx) {
       ${field('Judul Surat / Materi', input('f-judul', { placeholder: 'Masukkan judul arsip' }), { required: true })}
       ${field('Kategori', select('f-kat', options(ref.kategoriArsip, ref.kategoriArsip[0])), { required: true })}
       ${field('Keterangan Tambahan', textarea('f-ket', '', { rows: 2 }))}
-      ${field('File Arsip', `<input type="file" id="f-file" class="form-control" accept="${ARSIP_ACCEPT}">`, { hint: 'PDF, Excel (xls, xlsx, xlsm, csv), Word (doc, docx), PowerPoint (ppt, pptx), gambar (png, jpg, jpeg), txt, ZIP, RAR. Maksimal 3 MB', required: true })}`,
+      ${field('File Arsip', uploaderHtml({ id: 'f-file', accept: ARSIP_ACCEPT, hint: '' }), { hint: 'PDF, Excel (xls, xlsx, xlsm, csv), Word (doc, docx), PowerPoint (ppt, pptx), gambar (png, jpg, jpeg), txt, ZIP, RAR. Maksimal 3 MB', required: true })}`,
     footHtml: `<button class="btn btn-outline" data-close>Batal</button><button class="btn btn-primary" id="f-save">Upload &amp; Simpan</button>`,
   });
+  const up = mountUploader(m.body, { id: 'f-file', validate: validateArsipFile });
   const btn = m.foot.querySelector('#f-save');
   btn.addEventListener('click', guardSubmit(btn, async () => {
     const v = readValues(m.body, ['f-tahun', 'f-judul', 'f-kat', 'f-ket']);
-    const file = m.body.querySelector('#f-file').files[0];
+    const file = up.getFile();
+    if (up.isBusy()) return;
     try {
       if (!v['f-judul']) throw new Error('Judul arsip wajib diisi.');
+      if (!file) throw new Error('Pilih file arsip terlebih dahulu.');
       validateArsipFile(file);
       const base64 = await readAsDataUrl(file);
-      await api('/api/sksppi/administrasi', { method: 'POST', body: {
+      up.progress(0);
+      await postJsonWithProgress('/api/sksppi/administrasi', {
         action: 'upload', tahun: v['f-tahun'], judul: v['f-judul'], kategori: v['f-kat'],
         keterangan: v['f-ket'], filename: file.name, base64,
-      } });
-      m.close();
+      }, { onProgress: (pct, selesai) => (selesai ? up.processing() : up.progress(pct)) });
+      up.success('Berhasil diunggah dan disimpan');
+      setTimeout(() => m.close(), 900);
       toast('Arsip berhasil diunggah.', 'success');
       await load(ctx);
-    } catch (e) { toast(e.message, 'error'); }
+    } catch (e) {
+      up.failed(e.message);
+      toast(e.message, 'error');
+    }
   }));
 }
 

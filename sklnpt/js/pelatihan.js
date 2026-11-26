@@ -11,6 +11,8 @@ import { options, kabOptions, filterBar, table, field, select, textarea, readVal
 import { icon } from '/shared/js/icons.js';
 import { openModal, toast, confirmDialog } from '/shared/js/ui.js';
 import { validatePdf, readAsDataUrl, fileLinkHtml } from '/shared/js/files.js';
+import { uploaderHtml, mountUploader, postJsonWithProgress } from '/shared/js/uploader.js';
+import { namaLaporanPelatihan, tahunDari } from '/shared/js/laporan-nama.js';
 
 let ref = null;
 let state = { tahun: '', kode: '', rows: [] };
@@ -79,7 +81,7 @@ function render(ctx) {
   const rows = buildRows().map(({ kode, nama, data }) => {
     const r = data;
     const laporanCell = r && r.laporanUrl
-      ? fileLinkHtml(r.laporanUrl, 'laporan.pdf', escapeHtml)
+      ? fileLinkHtml(r.laporanUrl, namaLaporanPelatihan({ kode: r.kode, modul: 'SKLNPT', tahun: tahunDari(r.tanggal, new Date().getFullYear()) }), escapeHtml)
       : '<span class="chip line">Belum ada</span>';
     const aksi = [];
     if (r) {
@@ -166,22 +168,29 @@ function openUpload(ctx, row) {
   const m = openModal({
     title: 'Upload Laporan PDF',
     bodyHtml: `<div class="form-hint" style="margin-bottom:10px">${escapeHtml(row.kabupaten)} — ${escapeHtml(formatTanggalIndo(row.tanggal))}</div>
-      ${field('Pilih file laporan kegiatan (.pdf)', '<input type="file" id="u-file" class="form-control" accept="application/pdf">', { hint: 'Ukuran maksimal 3 MB' })}`,
+      ${uploaderHtml({ id: 'u-file', accept: 'application/pdf', hint: 'Format PDF, ukuran maksimal 3 MB' })}`,
     footHtml: `<button class="btn btn-outline" data-close>Batal</button><button class="btn btn-primary" id="u-save">Upload &amp; Simpan</button>`,
   });
+  const up = mountUploader(m.body, { id: 'u-file', validate: validatePdf });
   const btn = m.foot.querySelector('#u-save');
   btn.addEventListener('click', guardSubmit(btn, async () => {
-    const file = m.body.querySelector('#u-file').files[0];
+    const file = up.getFile();
+    if (!file) { toast('Pilih file laporan terlebih dahulu.', 'error'); return; }
+    if (up.isBusy()) return;
     try {
       validatePdf(file);
       const base64 = await readAsDataUrl(file);
-      btn.textContent = 'Mengunggah…';
-      await api('/api/sklnpt/pelatihan', { method: 'POST', body: {
+      up.progress(0);
+      await postJsonWithProgress('/api/sklnpt/pelatihan', {
         action: 'upload', rowNumber: row.rowNumber, filename: file.name, base64,
-      } });
-      m.close();
+      }, { onProgress: (pct, selesai) => (selesai ? up.processing() : up.progress(pct)) });
+      up.success('Berhasil diunggah dan disimpan');
+      setTimeout(() => m.close(), 900);
       toast('Laporan berhasil diunggah.', 'success');
       await load(ctx);
-    } catch (e) { toast(e.message, 'error'); }
+    } catch (e) {
+      up.failed(e.message);
+      toast(e.message, 'error');
+    }
   }));
 }
