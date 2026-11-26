@@ -828,3 +828,7 @@ table.table.tbl-sampel td .row-acts .btn { white-space: nowrap; }
 /* Anomali SKLNPT (Provinsi & Pusat): judul kolom tengah h+v; kolom tertentu isi tengah vertikal */
 #an-data-table th { text-align: center !important; vertical-align: middle; }
 table.table #an-data-table td.vmid, #an-data-table td.vmid { vertical-align: middle; }
+
+/* Kelas ctr: isi dan judul kolom rata tengah horizontal dan vertikal (berlaku di semua tabel) */
+.table td.ctr, .table th.ctr, .table td.ctr .row-acts { text-align: center !important; vertical-align: middle; }
+.table td.ctr .row-acts { justify-content: center; }
