@@ -7,7 +7,7 @@
 import { api, guardSubmit } from '/shared/js/api-client.js';
 import { loadRef } from '/shared/js/refs.js';
 import { escapeHtml, formatTanggalIndo } from '/shared/js/helpers.js';
-import { options, kabOptions, filterBar, table, field, select, textarea, readValues, rowActions, onRowAction } from '/shared/js/forms.js';
+import { options, kabOptions, filterBar, table, field, input, select, textarea, readValues, rowActions, onRowAction } from '/shared/js/forms.js';
 import { icon } from '/shared/js/icons.js';
 import { openModal, toast, confirmDialog } from '/shared/js/ui.js';
 import { validatePdf, readAsDataUrl, fileLinkHtml } from '/shared/js/files.js';
@@ -31,6 +31,7 @@ export async function init(ctx) {
       <select class="form-select" id="p-tahun" style="width:150px">${options(ref.tahunOptions, state.tahun)}</select>
       <select class="form-select" id="p-kab" style="width:260px">${kabOptions(ref.kabupaten, '', 'Semua Kab/Kota')}</select>
       <button class="btn btn-outline" id="p-refresh">${icon('refresh')}Refresh</button>`)}
+    <section class="card" style="margin-bottom:16px"><div class="card-h"><h2 class="card-t">Informasi &amp; Bahan Ajar</h2></div><div id="p-bahan"></div></section>
     <div class="card"><div class="card-title">Daftar Jadwal Pelatihan</div><div id="p-table"></div></div>`;
 
   ctx.content.querySelector('#p-tahun').addEventListener('change', (e) => { state.tahun = e.target.value; load(ctx); });
@@ -58,6 +59,9 @@ async function load(ctx) {
     // Data sheet untuk tahun ini; baris kabupaten dibentuk dari master di render()
     const res = await api('/api/sklnpt/pelatihan', { query: { tahun: state.tahun } });
     state.rows = res.data;
+    const bahan = await api('/api/sklnpt/pelatihan', { query: { bahan: 1, tahun: state.tahun } });
+    state.bahan = bahan.data;
+    renderBahan(ctx);
     render(ctx);
   } catch (e) { toast(`Gagal memuat jadwal: ${e.message}`, 'error'); }
 }
@@ -192,5 +196,47 @@ function openUpload(ctx, row) {
       up.failed(e.message);
       toast(e.message, 'error');
     }
+  }));
+}
+
+// ---------- Informasi & bahan ajar (sama dengan SKSPPI) ----------
+function renderBahan(ctx) {
+  const b = state.bahan || {};
+  const link = (b.link_bahan_ajar || '').trim();
+  const isLink = /^https?:///i.test(link);
+  const el = ctx.content.querySelector('#p-bahan');
+  el.innerHTML = `
+    <div style="display:grid;grid-template-columns:200px 1fr;gap:10px 16px;align-items:start;margin-bottom:12px">
+      <div class="form-label" style="margin:0">Link Bahan Ajar</div>
+      <div>${isLink
+        ? `<a class="btn btn-primary btn-sm" href="${escapeHtml(link)}" target="_blank" rel="noopener">Buka Bahan Ajar</a>`
+        : `<span class="form-hint">${DASH}</span>`}</div>
+      <div class="form-label" style="margin:0">Keterangan / Lokasi / Link Meeting</div>
+      <div style="white-space:pre-wrap">${escapeHtml(orDash(b.deskripsi))}</div>
+    </div>
+    <button class="btn btn-outline btn-sm" id="b-edit">${icon('edit', 15)}Edit Informasi</button>`;
+  el.querySelector('#b-edit').addEventListener('click', () => openBahanForm(ctx));
+}
+
+function openBahanForm(ctx) {
+  const b = state.bahan || {};
+  const m = openModal({
+    title: `Informasi Bahan Ajar ${state.tahun}`,
+    bodyHtml: `
+      ${field('Link Bahan Ajar (Google Drive)', input('b-bahan', { type: 'url', value: b.link_bahan_ajar || '', placeholder: 'https://...' }))}
+      ${field('Keterangan / Lokasi / Link Meeting', textarea('b-desk', b.deskripsi || '', { rows: 3 }))}`,
+    footHtml: `<button class="btn btn-outline" data-close>Batal</button><button class="btn btn-primary" id="b-save">Simpan</button>`,
+  });
+  const btn = m.foot.querySelector('#b-save');
+  btn.addEventListener('click', guardSubmit(btn, async () => {
+    const v = readValues(m.body, ['b-bahan', 'b-desk']);
+    try {
+      await api('/api/sklnpt/pelatihan', { method: 'POST', body: {
+        action: 'saveBahan', tahun: state.tahun, link_bahan_ajar: v['b-bahan'], deskripsi: v['b-desk'],
+      } });
+      m.close();
+      toast('Informasi bahan ajar disimpan.', 'success');
+      await load(ctx);
+    } catch (e) { toast(e.message, 'error'); }
   }));
 }
