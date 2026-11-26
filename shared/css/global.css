@@ -737,6 +737,10 @@ table.table.tbl-sampel td .row-acts .btn { white-space: nowrap; }
 #adm-table table.table th, #adm-table table.table td { text-align: center !important; vertical-align: middle; }
 #adm-table .file-cell { justify-content: center; }
 #adm-table .file-info { justify-items: center; }
+/* Revisi: judul dan file rata kiri, tengah vertikal (isi sel saja) */
+#adm-table td.arsip-judul, #adm-table td.arsip-file { text-align: left !important; vertical-align: middle; }
+#adm-table td.arsip-file .file-cell { justify-content: flex-start; }
+#adm-table td.arsip-file .file-info { justify-items: start; }
 #an-data-table td.wrap:not(.ctr) { text-align: left !important; vertical-align: middle; }
 #an-data-table td.kab-left { vertical-align: middle; }
 

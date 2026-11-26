@@ -56,10 +56,10 @@ function drawTable(ctx) {
     judul: r.judul, keterangan: r.keterangan, kategori: r.kategori, fileName: r.fileName || '',
   }));
   const rows = hasil.map((r, i) => `<tr>
-    <td class="num tc">${i + 1}</td><td class="tc">${escapeHtml(r.tahun)}</td><td class="wrap" style="min-width:200px"><span style="font-weight:700">${escapeHtml(r.judul)}</span></td>
+    <td class="num tc">${i + 1}</td><td class="tc">${escapeHtml(r.tahun)}</td><td class="wrap arsip-judul" style="min-width:200px"><span style="font-weight:700">${escapeHtml(r.judul)}</span></td>
     <td class="tc"><span class="chip line">${escapeHtml(r.kategori)}</span></td><td class="wrap" style="max-width:260px"><span class="ket-text">${escapeHtml(r.keterangan)}</span></td>
     <td class="tc">${escapeHtml(r.createdAt ? formatTanggalIndo(r.createdAt.slice(0, 10)) : '')}</td>
-    <td>${fileLinkHtml(r.fileUrl, r.fileName, escapeHtml)}</td>
+    <td class="arsip-file">${fileLinkHtml(r.fileUrl, r.fileName, escapeHtml)}</td>
     <td>${rowActions([{ act: 'del', label: 'Hapus', cls: 'btn-danger' }], r.rowNumber)}</td></tr>`);
   const cari = !!state.q;
   ctx.content.querySelector('#adm-table').innerHTML = table(
