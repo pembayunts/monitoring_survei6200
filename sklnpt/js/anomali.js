@@ -170,7 +170,7 @@ function formAnomali(tab, r) {
   if (tab === 'provinsi') {
     return `<div style="display:grid;grid-template-columns:1fr 1fr;gap:12px">
         ${field('Tahun', select('f-tahun', options(ref.tahunOptions, r.tahun || state.tahun)))}
-        ${field('Triwulan', select('f-triwulan', options(ref.triwulan, r.triwulan || state.triwulan)))}
+        ${field('Triwulan', select('f-triwulan', options(triwulanList(r.tahun || state.tahun), r.triwulan || state.triwulan)))}
       </div>
       <div style="display:grid;grid-template-columns:1fr 1fr;gap:12px">
         ${field('NUS', input('f-nus', { value: r.nus || '', placeholder: 'Nomor Unit Sampel' }), { required: true })}
@@ -182,7 +182,7 @@ function formAnomali(tab, r) {
   }
   return `<div style="display:grid;grid-template-columns:1fr 1fr;gap:12px">
       ${field('Tahun', select('f-tahun', options(ref.tahunOptions, r.tahun || state.tahun)))}
-      ${field('Triwulan', select('f-triwulan', options(ref.triwulan, r.triwulan || state.triwulan)))}
+      ${field('Triwulan', select('f-triwulan', options(triwulanList(r.tahun || state.tahun), r.triwulan || state.triwulan)))}
       ${field('Kabupaten/Kota', select('f-kab', kabOptions(ref.kabupatenMonitoring, r.kode || '', '-- Pilih --')), { required: true })}
       ${field('NUS', input('f-nus', { value: r.nus || '' }), { required: true })}
     </div>
@@ -206,6 +206,10 @@ function openForm(ctx, row) {
     title: tab === 'pusat' ? 'Tambah Anomali Pusat' : 'Tambah Anomali Provinsi',
     bodyHtml: formAnomali(tab, r),
     footHtml: `<button class="btn btn-outline" data-close>Batal</button><button class="btn btn-primary" id="f-save">Simpan</button>`,
+  });
+  // Pilihan Triwulan mengikuti Tahun: Tambahan hanya untuk 2026 (sama dengan menu Sampel)
+  m.body.querySelector('#f-tahun').addEventListener('change', (e) => {
+    m.body.querySelector('#f-triwulan').innerHTML = options(triwulanList(e.target.value), 'Triwulan IV');
   });
   const ids = tab === 'provinsi'
     ? ['f-tahun', 'f-triwulan', 'f-nus', 'f-kab', 'f-nama', 'f-penjelasan', 'f-link']
