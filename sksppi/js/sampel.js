@@ -169,7 +169,12 @@ function renderAlokasi(ctx) {
         <th class="sub-h">Total Kabkot</th>
       </tr>
     </thead>
-    <tbody>${body}${foot}</tbody></table></div>`;
+    <tbody>${body}${foot}</tbody></table></div>
+    <div class="rt-legend" role="note" aria-label="Keterangan warna">
+      <span><i class="rt-sw rt-ok" aria-hidden="true"></i>Hijau – Target Tercapai (realisasi = target)</span>
+      <span><i class="rt-sw rt-no" aria-hidden="true"></i>Merah – Belum Mencapai Target (realisasi &lt; target)</span>
+      <span><i class="rt-sw rt-mid" aria-hidden="true"></i>Kuning – Melebihi Target (realisasi &gt; target)</span>
+    </div>`;
   ctx.content.querySelector('#s-kpi').textContent =
     `Target provinsi: ${a.totalTarget} · Realisasi (dari Daftar Sampel): ${a.totalRealisasi}`;
 }
