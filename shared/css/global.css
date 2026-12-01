@@ -859,10 +859,11 @@ table.table.tbl-alokasi td.ctr { text-align: center; vertical-align: middle; }
 table.table.tbl-alokasi td.kab-left { text-align: left; vertical-align: middle; padding-left: 14px; background: var(--card-bg); }
 table.table.tbl-alokasi tr.rt-total td { font-weight: 800; background: var(--zebra); }
 .rt { display: inline-block; min-width: 46px; padding: 3px 8px; border-radius: 8px; font-size: 12px; font-weight: 800; letter-spacing: -.01em; white-space: nowrap; font-variant-numeric: tabular-nums; }
-.rt.rt-ok { background: var(--success); color: #FFFFFF; }
+/* Realisasi = target: angka hijau tanpa latar (sesuai revisi) */
+.rt.rt-ok { min-width: 0; padding: 0; background: none; color: var(--success); font-size: 13.5px; }
 .rt.rt-no { background: var(--danger); color: #FFFFFF; }
 .rt.rt-mid { background: #FACC15; color: #1F2937; }
-[data-theme="dark"] .rt.rt-ok { background: #22C55E; color: #052E16; }
+[data-theme="dark"] .rt.rt-ok { background: none; color: #4ADE80; }
 [data-theme="dark"] .rt.rt-no { background: #F87171; color: #3B0A0A; }
 
 /* Baris Total Kalteng (grand total): latar khusus, teks tegas, garis atas tebal (tampilan saja) */
@@ -891,6 +892,19 @@ table.table.tbl-alokasi tr.rt-total:hover td { background: color-mix(in srgb, va
 [data-theme="dark"] .rt-sw.rt-no { background: #F87171; }
 @media (max-width: 560px) { .rt-legend { flex-direction: column; gap: 6px; } }
 .alo-foot { justify-content: space-between; padding-top: 12px; margin-top: 12px; border-top: 1px solid var(--border); font-weight: 500; }
+
+/* Bilah filter di atas tabel (kanan): memakai gaya .seg aplikasi, tombol aktif memakai .on */
+.alo-bar { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 10px 16px; margin-bottom: 12px; }
+.alo-info { font-size: 13px; font-weight: 600; color: var(--text-2); }
+.alo-seg { margin-left: auto; }
+.alo-seg > button { white-space: nowrap; }
+.alo-seg > button em { font-style: normal; font-size: 11px; font-weight: 700; margin-left: 3px; opacity: .8; }
+.alo-empty { padding: 18px 8px; text-align: center; color: var(--text-2); font-weight: 600; }
+table.table.tbl-alokasi td[data-tip]:hover { background: var(--zebra); }
+
+/* Tooltip sel: warna dibalik dari latar kartu agar terbaca di light dan dark mode */
+.alo-tip { position: fixed; z-index: 60; max-width: 260px; padding: 8px 11px; border-radius: var(--radius-sm); background: var(--text); color: var(--card-bg); font-size: 12.5px; font-weight: 600; line-height: 1.4; box-shadow: var(--shadow-lg); pointer-events: none; opacity: 0; transform: translateY(4px); transition: opacity .15s ease, transform .15s ease; }
+.alo-tip.on { opacity: 1; transform: none; }
 
 /* Daftar kartu untuk layar kecil (HP): menggantikan tabel yang digulir */
 .alo-mlist { display: none; }

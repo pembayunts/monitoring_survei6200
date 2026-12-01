@@ -17,7 +17,7 @@ import { kbliOptions, kbliValueFor, kbliLabel, pisahKbli } from './klasifikasi-k
 
 let ref = null;
 // pageSize 0 = tampilkan semua baris
-let state = { tahun: '', alokasi: null, daftar: [], kodeFilter: '', warning: null, idKosong: 0, page: 1, pageSize: 10, kbliFilter: '', search: '' };
+let state = { tahun: '', alokasi: null, daftar: [], kodeFilter: '', warning: null, idKosong: 0, page: 1, pageSize: 10, kbliFilter: '', search: '', alokFilter: 'all' };
 
 // Baris daftar setelah filter Jenis KBLI dan pencarian (pencarian sebagian, semua kata harus cocok)
 function filteredDaftar() {
@@ -100,6 +100,7 @@ export async function init(ctx) {
       .catch((e) => toast(e.message, 'error'));
   });
   onRowAction(ctx.content.querySelector('#s-alokasi'), { edit: (kode) => openAlokasiForm(ctx, String(kode)) });
+  initAlokasiUi(ctx);
   onRowAction(ctx.content.querySelector('#s-daftar'), {
     edit: (id) => openDaftarForm(ctx, state.daftar.find((r) => r.id === String(id))),
     del: (id) => removeDaftar(ctx, String(id)),
@@ -125,58 +126,123 @@ async function loadDaftar(ctx) {
   renderDaftar(ctx);
 }
 
-// Format Realisasi/Target: hijau = sama, merah = realisasi kurang, kuning = realisasi lebih.
-// Target 0 dan realisasi 0 dianggap sama (hijau) dan tidak menimbulkan pembagian nol.
-function rtChip(r, t) {
-  const cls = r === t ? 'rt-ok' : (r < t ? 'rt-no' : 'rt-mid');
-  return `<span class="rt ${cls}">${r}/${t}</span>`;
+// Status sel: 'nil' = target 0 dan realisasi 0, 'ok' = sama, 'no' = kurang, 'mid' = lebih
+// (termasuk target 0 dengan realisasi > 0). Hanya untuk tampilan, tidak mengubah perhitungan.
+const statusSel = (r, t) => {
+  if (r === 0 && t === 0) return 'nil';
+  if (r === t) return 'ok';
+  return r < t ? 'no' : 'mid';
+};
+
+// Format sel Realisasi/Target:
+// - target 0 dan realisasi 0: titik (kosong)
+// - realisasi = target: angka saja, hijau tanpa latar
+// - kurang: r/t latar merah; lebih: r/t latar kuning
+// - target 0 dengan realisasi > 0: angka realisasi latar kuning
+// - visible = false (tidak lolos filter): sel dikosongkan
+function rtChip(r, t, visible = true) {
+  if (!visible) return '';
+  const T = Number(t) || 0;
+  const s = statusSel(r, T);
+  if (s === 'nil') return '<span class="e" aria-hidden="true"></span>';
+  if (s === 'ok') return `<span class="rt rt-ok">${r}</span>`;
+  if (s === 'mid' && T === 0) return `<span class="rt rt-mid">${r}</span>`;
+  return `<span class="rt ${s === 'no' ? 'rt-no' : 'rt-mid'}">${r}/${T}</span>`;
 }
+
+// Teks tooltip sel, mengikuti data sel itu sendiri: "Katingan - B. Pertambangan. 1 dari 1."
+function tipSel(kab, judul, r, t) {
+  const T = Number(t) || 0;
+  const head = `${kab} - ${judul}.`;
+  if (statusSel(r, T) === 'nil') return `${head} Tidak ada alokasi.`;
+  if (T === 0) return `${head} Tidak ada alokasi, realisasi ${r}.`;
+  return `${head} ${r} dari ${T}.`;
+}
+
+const FILTER_ALO = [['all', 'Semua'], ['mid', 'Lebih'], ['no', 'Kurang'], ['ok', 'Sesuai']];
 
 function renderAlokasi(ctx) {
   const a = state.alokasi;
   const cols = a.kbliCols;
+  const f = state.alokFilter || 'all';
   const lab = (k) => `${k} ${labelKbli(k, state.tahun)}`;
+  const judulKbli = (k) => `${k}. ${labelKbli(k, state.tahun)}`;
   // Realisasi per kategori dihitung dari Daftar Sampel Perusahaan (tanpa input manual)
   const realKbli = (r, k) => (r.realisasi_kbli && r.realisasi_kbli[k]) || 0;
+  const targetKbli = (r, k) => Number(r[k]) || 0;
   const totalReal = (r) => cols.reduce((s, k) => s + realKbli(r, k), 0);
+  const cocok = (r, k) => f === 'all' || statusSel(realKbli(r, k), targetKbli(r, k)) === f;
 
-  const body = a.rows.map((r) => `<tr>
+  // Ringkasan dan jumlah sel per status (hanya untuk tampilan; rumus tidak berubah)
+  let kurang = 0;
+  let lebih = 0;
+  const jml = { ok: 0, no: 0, mid: 0 };
+  a.rows.forEach((r) => cols.forEach((k) => {
+    const real = realKbli(r, k);
+    const tgt = targetKbli(r, k);
+    if (real < tgt) kurang += tgt - real; else if (real > tgt) lebih += real - tgt;
+    const s = statusSel(real, tgt);
+    if (s !== 'nil') jml[s] += 1;
+  }));
+
+  // Baris yang punya minimal satu sel sesuai filter; sel lain dikosongkan
+  const rowsShown = a.rows.filter((r) => f === 'all' || cols.some((k) => cocok(r, k)));
+
+  let info = 'Menampilkan semua kabupaten/kota dan KBLI.';
+  if (f !== 'all') {
+    let n = 0;
+    let selisih = 0;
+    a.rows.forEach((r) => cols.forEach((k) => {
+      if (!cocok(r, k)) return;
+      n += 1;
+      selisih += Math.abs(realKbli(r, k) - targetKbli(r, k));
+    }));
+    info = f === 'mid' ? `Kelebihan ${selisih} sampel pada ${n} sel`
+      : f === 'no' ? `Kekurangan ${selisih} sampel pada ${n} sel`
+        : `${n} sel sesuai target`;
+  }
+
+  const body = rowsShown.map((r) => `<tr>
     <td class="kab-left"><span class="kab-n">${escapeHtml(r.nama_kab)}</span></td>
-    ${cols.map((k) => `<td class="ctr">${rtChip(realKbli(r, k), r[k])}</td>`).join('')}
-    <td class="ctr">${rtChip(totalReal(r), r._totalKBLI)}</td>
-    <td class="ctr">${rowActions([{ act: 'edit', label: 'Edit', icon: 'edit', cls: 'btn-act btn-act-edit' }], r.kode_kab)}</td></tr>`).join('');
+    ${cols.map((k) => {
+      const real = realKbli(r, k);
+      const tgt = targetKbli(r, k);
+      return `<td class="ctr" data-tip="${escapeHtml(tipSel(r.nama_kab, judulKbli(k), real, tgt))}">${rtChip(real, tgt, cocok(r, k))}</td>`;
+    }).join('')}
+    <td class="ctr" data-tip="${escapeHtml(tipSel(r.nama_kab, 'Total Kabkot', totalReal(r), r._totalKBLI))}">${rtChip(totalReal(r), r._totalKBLI)}</td>
+    <td class="ctr">${rowActions([{ act: 'edit', label: 'Edit', icon: 'edit', cls: 'btn-act btn-act-edit' }], r.kode_kab)}</td></tr>`).join('')
+    || `<tr><td colspan="${cols.length + 3}" class="alo-empty">Tidak ada sel yang sesuai filter ini.</td></tr>`;
 
   const totRealKbli = (k) => a.rows.reduce((s, r) => s + realKbli(r, k), 0);
   const totRealAll = a.rows.reduce((s, r) => s + totalReal(r), 0);
   const totTargetAll = cols.reduce((s, k) => s + (a.kbliTotals[k] || 0), 0);
+  // Baris total tidak ikut filter
   const foot = `<tr class="rt-total">
     <td class="kab-left"><span class="alo-tk">Provinsi</span><span class="kab-n">Total Kalteng</span></td>
-    ${cols.map((k) => `<td class="ctr">${rtChip(totRealKbli(k), a.kbliTotals[k] || 0)}</td>`).join('')}
-    <td class="ctr">${rtChip(totRealAll, totTargetAll)}</td>
+    ${cols.map((k) => `<td class="ctr" data-tip="${escapeHtml(tipSel('Total Kalteng', judulKbli(k), totRealKbli(k), a.kbliTotals[k] || 0))}">${rtChip(totRealKbli(k), a.kbliTotals[k] || 0)}</td>`).join('')}
+    <td class="ctr" data-tip="${escapeHtml(tipSel('Total Kalteng', 'Total Kabkot', totRealAll, totTargetAll))}">${rtChip(totRealAll, totTargetAll)}</td>
     <td class="ctr">-</td></tr>`;
 
-  // Ringkasan selisih per sel (hanya untuk tampilan; rumus tidak berubah)
-  let kurang = 0;
-  let lebih = 0;
-  a.rows.forEach((r) => cols.forEach((k) => {
-    const d = realKbli(r, k) - (r[k] || 0);
-    if (d < 0) kurang -= d; else lebih += d;
-  }));
   const spItem = (label, val, cls = '') => `<div class="alo-sp">
     <div class="alo-sp-l">${label}</div><div class="alo-sp-v ${cls}">${val}</div></div>`;
 
-  // Tampilan daftar untuk layar kecil (HP): satu kartu per kabupaten/kota
-  const mChips = (r) => cols.map((k) => `<div class="alo-m-cell" title="${escapeHtml(labelKbli(k, state.tahun))}">
-      <span class="alo-m-k">${escapeHtml(k)}</span>${rtChip(realKbli(r, k), r[k])}</div>`).join('');
-  const mobile = a.rows.map((r) => `<div class="alo-m">
+  // Daftar untuk layar kecil (HP): satu kartu per kabupaten/kota, sel sesuai filter saja
+  const mobile = rowsShown.map((r) => `<div class="alo-m">
       <div class="alo-m-head"><div><div class="alo-m-name">${escapeHtml(r.nama_kab)}</div></div>
         <div class="alo-m-act">${rtChip(totalReal(r), r._totalKBLI)}
         ${rowActions([{ act: 'edit', label: 'Edit', icon: 'edit', cls: 'btn-act btn-act-edit' }], r.kode_kab)}</div></div>
-      <div class="alo-m-grid">${mChips(r)}</div></div>`).join('');
+      <div class="alo-m-grid">${cols.filter((k) => cocok(r, k)).map((k) => {
+        const real = realKbli(r, k);
+        const tgt = targetKbli(r, k);
+        return `<div class="alo-m-cell" data-tip="${escapeHtml(tipSel(r.nama_kab, judulKbli(k), real, tgt))}">
+          <span class="alo-m-k">${escapeHtml(k)}</span>${rtChip(real, tgt)}</div>`;
+      }).join('')}</div></div>`).join('');
   const mobileTotal = `<div class="alo-m alo-m-total">
       <div class="alo-m-head"><div><span class="alo-tk">Provinsi</span><div class="alo-m-name">Total Kalteng</div></div>
         ${rtChip(totRealAll, totTargetAll)}</div>
-      <div class="alo-m-grid">${cols.map((k) => `<div class="alo-m-cell"><span class="alo-m-k">${escapeHtml(k)}</span>${rtChip(totRealKbli(k), a.kbliTotals[k] || 0)}</div>`).join('')}</div></div>`;
+      <div class="alo-m-grid">${cols.map((k) => `<div class="alo-m-cell" data-tip="${escapeHtml(tipSel('Total Kalteng', judulKbli(k), totRealKbli(k), a.kbliTotals[k] || 0))}"><span class="alo-m-k">${escapeHtml(k)}</span>${rtChip(totRealKbli(k), a.kbliTotals[k] || 0)}</div>`).join('')}</div></div>`;
+
+  const segBtns = FILTER_ALO.map(([v, l]) => `<button type="button" data-f="${v}" class="${f === v ? 'on' : ''}" aria-pressed="${f === v}">${l}${v === 'all' ? '' : ` <em>${jml[v]}</em>`}</button>`).join('');
 
   ctx.content.querySelector('#s-alokasi').innerHTML = `
     <div class="alo-head">
@@ -191,6 +257,10 @@ function renderAlokasi(ctx) {
       ${spItem('Realisasi', a.totalRealisasi)}
       ${spItem('Masih kurang', kurang, kurang ? 'neg' : '')}
       ${spItem('Lebih', lebih, lebih ? 'pos' : '')}
+    </div>
+    <div class="alo-bar">
+      <p class="alo-info" aria-live="polite">${info}</p>
+      <div class="seg alo-seg" role="group" aria-label="Filter status realisasi">${segBtns}</div>
     </div>
     <div class="table-wrap alo-tbl"><table class="table tbl-alokasi" id="s-alokasi-table">
     <thead>
@@ -207,10 +277,58 @@ function renderAlokasi(ctx) {
     <tbody>${body}${foot}</tbody></table></div>
     <div class="alo-mlist">${mobile}${mobileTotal}</div>
     <div class="rt-legend alo-foot" role="note" aria-label="Keterangan warna">
-      <span><i class="rt-sw rt-ok" aria-hidden="true"></i>Hijau – Target Tercapai (realisasi = target)</span>
-      <span><i class="rt-sw rt-no" aria-hidden="true"></i>Merah – Belum Mencapai Target (realisasi &lt; target)</span>
-      <span><i class="rt-sw rt-mid" aria-hidden="true"></i>Kuning – Melebihi Target (realisasi &gt; target)</span>
+      <span><i class="rt-sw rt-ok" aria-hidden="true"></i>Hijau: realisasi = target</span>
+      <span><i class="rt-sw rt-no" aria-hidden="true"></i>Merah: realisasi kurang dari target</span>
+      <span><i class="rt-sw rt-mid" aria-hidden="true"></i>Kuning: realisasi lebih dari target</span>
+      <span><i class="e" aria-hidden="true"></i>Titik: tidak ada alokasi</span>
     </div>`;
+}
+
+// Interaksi tabel alokasi: filter status, tooltip sel (hover untuk kursor, tap untuk layar sentuh)
+function initAlokasiUi(ctx) {
+  const alo = ctx.content.querySelector('#s-alokasi');
+  const tip = document.createElement('div');
+  tip.className = 'alo-tip';
+  tip.setAttribute('role', 'tooltip');
+  ctx.content.appendChild(tip);
+  let aktif = null;
+  const hide = () => { aktif = null; tip.classList.remove('on'); };
+  const show = (el) => {
+    if (el === aktif) return;
+    aktif = el;
+    tip.textContent = el.dataset.tip;
+    const r = el.getBoundingClientRect();
+    const w = tip.offsetWidth;
+    const h = tip.offsetHeight;
+    const x = Math.max(8, Math.min(window.innerWidth - w - 8, r.left + r.width / 2 - w / 2));
+    let y = r.top - h - 8;
+    if (y < 8) y = r.bottom + 8;
+    tip.style.left = `${x}px`;
+    tip.style.top = `${y}px`;
+    tip.classList.add('on');
+  };
+
+  alo.addEventListener('pointerover', (e) => {
+    if (e.pointerType !== 'mouse') return;
+    const el = e.target.closest('[data-tip]');
+    if (el) show(el); else hide();
+  });
+  alo.addEventListener('pointerleave', (e) => { if (e.pointerType === 'mouse') hide(); });
+  alo.addEventListener('click', (e) => {
+    const btn = e.target.closest('[data-f]');
+    if (btn) {
+      state.alokFilter = btn.dataset.f;
+      hide();
+      renderAlokasi(ctx);
+      return;
+    }
+    const el = e.target.closest('[data-tip]');
+    if (el) show(el); else hide();
+  });
+  // Ketuk di luar tabel, menggulir, atau mengubah ukuran layar menutup tooltip
+  ctx.content.addEventListener('pointerdown', (e) => { if (!alo.contains(e.target)) hide(); });
+  ctx.content.addEventListener('scroll', hide, { capture: true, passive: true });
+  window.addEventListener('resize', hide, { passive: true });
 }
 
 function renderDaftar(ctx) {
