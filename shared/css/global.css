@@ -832,3 +832,20 @@ table.table #an-data-table td.vmid, #an-data-table td.vmid { vertical-align: mid
 /* Kelas ctr: isi dan judul kolom rata tengah horizontal dan vertikal (berlaku di semua tabel) */
 .table td.ctr, .table th.ctr, .table td.ctr .row-acts { text-align: center !important; vertical-align: middle; }
 .table td.ctr .row-acts { justify-content: center; }
+
+/* Alokasi Target per KBLI (SKSPPI): header bertingkat dan format Realisasi/Target */
+table.table.tbl-alokasi { width: 100%; }
+table.table.tbl-alokasi th { text-align: center; vertical-align: middle; white-space: normal; }
+table.table.tbl-alokasi th.kab-h { text-align: left; }
+table.table.tbl-alokasi th.grp-h { background: var(--zebra); color: var(--text); font-weight: 800; }
+table.table.tbl-alokasi th.sub-h { min-width: 96px; font-size: 11.5px; line-height: 1.25; }
+table.table.tbl-alokasi td { padding: 9px 8px; }
+table.table.tbl-alokasi td.ctr { text-align: center; vertical-align: middle; }
+table.table.tbl-alokasi td.kab-left { text-align: left; vertical-align: middle; }
+table.table.tbl-alokasi tr.rt-total td { font-weight: 800; background: var(--zebra); }
+.rt { display: inline-block; min-width: 46px; padding: 3px 8px; border-radius: 8px; font-size: 12px; font-weight: 800; letter-spacing: -.01em; white-space: nowrap; font-variant-numeric: tabular-nums; }
+.rt.rt-ok { background: var(--success); color: #FFFFFF; }
+.rt.rt-no { background: var(--danger); color: #FFFFFF; }
+.rt.rt-mid { background: #FACC15; color: #1F2937; }
+[data-theme="dark"] .rt.rt-ok { background: #22C55E; color: #052E16; }
+[data-theme="dark"] .rt.rt-no { background: #F87171; color: #3B0A0A; }

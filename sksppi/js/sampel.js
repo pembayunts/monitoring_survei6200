@@ -127,25 +127,49 @@ async function loadDaftar(ctx) {
   renderDaftar(ctx);
 }
 
+// Format Realisasi/Target: hijau = sama, merah = realisasi kurang, kuning = realisasi lebih.
+// Target 0 dan realisasi 0 dianggap sama (hijau) dan tidak menimbulkan pembagian nol.
+function rtChip(r, t) {
+  const cls = r === t ? 'rt-ok' : (r < t ? 'rt-no' : 'rt-mid');
+  return `<span class="rt ${cls}">${r}/${t}</span>`;
+}
+
 function renderAlokasi(ctx) {
   const a = state.alokasi;
   const cols = a.kbliCols;
-  const head = cols.map((k) => ({ label: `${k} ${labelKbli(k, state.tahun)}` }));
-  const rows = a.rows.map((r) => `<tr>
-    <td>${escapeHtml(r.nama_kab)}</td><td class="num">${r.target}</td><td class="num">${r.realisasi}</td>
-    ${cols.map((k) => `<td class="num">${r[k]}</td>`).join('')}
-    <td class="num">${r._totalKBLI}</td>
-    <td><span class="badge ${r._valid ? 'badge-success' : 'badge-danger'}">${r._valid ? 'Sesuai' : 'Tidak sesuai'}</span></td>
-    <td>${escapeHtml(r.catatan)}</td>
-    <td>${rowActions([{ act: 'edit', label: 'Edit' }], r.kode_kab)}</td></tr>`);
-  rows.push(`<tr style="background:var(--primary-soft);font-weight:700"><td>TOTAL</td>
-    <td class="num">${a.totalTarget}</td><td class="num">${a.totalRealisasi}</td>
-    ${cols.map((k) => `<td class="num">${a.kbliTotals[k]}</td>`).join('')}
-    <td colspan="4"></td></tr>`);
-  ctx.content.querySelector('#s-alokasi').innerHTML = table([
-    { label: 'Kabupaten/Kota' }, { label: 'Target' }, { label: 'Realisasi' }, ...head,
-    { label: 'Total KBLI' }, { label: 'Validasi' }, { label: 'Catatan' }, { label: 'Aksi', align: 'center' },
-  ], rows, { id: 's-alokasi-table', cls: 'tbl-rekap' });
+  const lab = (k) => `${k} ${labelKbli(k, state.tahun)}`;
+  // Realisasi per kategori dihitung dari Daftar Sampel Perusahaan (tanpa input manual)
+  const realKbli = (r, k) => (r.realisasi_kbli && r.realisasi_kbli[k]) || 0;
+  const totalReal = (r) => cols.reduce((s, k) => s + realKbli(r, k), 0);
+
+  const body = a.rows.map((r) => `<tr>
+    <td class="kab-left"><span class="kab-n">${escapeHtml(r.nama_kab)}</span></td>
+    ${cols.map((k) => `<td class="ctr">${rtChip(realKbli(r, k), r[k])}</td>`).join('')}
+    <td class="ctr">${rtChip(totalReal(r), r._totalKBLI)}</td>
+    <td class="ctr">${rowActions([{ act: 'edit', label: 'Edit', icon: 'edit', cls: 'btn-act btn-act-edit' }], r.kode_kab)}</td></tr>`).join('');
+
+  const totRealKbli = (k) => a.rows.reduce((s, r) => s + realKbli(r, k), 0);
+  const totRealAll = a.rows.reduce((s, r) => s + totalReal(r), 0);
+  const totTargetAll = cols.reduce((s, k) => s + (a.kbliTotals[k] || 0), 0);
+  const foot = `<tr class="rt-total">
+    <td class="kab-left"><span class="kab-n">Total Kalteng</span></td>
+    ${cols.map((k) => `<td class="ctr">${rtChip(totRealKbli(k), a.kbliTotals[k] || 0)}</td>`).join('')}
+    <td class="ctr">${rtChip(totRealAll, totTargetAll)}</td>
+    <td class="ctr">-</td></tr>`;
+
+  ctx.content.querySelector('#s-alokasi').innerHTML = `<div class="table-wrap"><table class="table tbl-alokasi" id="s-alokasi-table">
+    <thead>
+      <tr>
+        <th rowspan="2" class="kab-h">Kabupaten/Kota</th>
+        <th colspan="${cols.length + 1}" class="grp-h">Realisasi / Target</th>
+        <th rowspan="2">Aksi</th>
+      </tr>
+      <tr>
+        ${cols.map((k) => `<th class="sub-h" title="${escapeHtml(labelKbli(k, state.tahun))}">${escapeHtml(lab(k))}</th>`).join('')}
+        <th class="sub-h">Total Kabkot</th>
+      </tr>
+    </thead>
+    <tbody>${body}${foot}</tbody></table></div>`;
   ctx.content.querySelector('#s-kpi').textContent =
     `Target provinsi: ${a.totalTarget} · Realisasi (dari Daftar Sampel): ${a.totalRealisasi}`;
 }
@@ -216,27 +240,21 @@ function openAlokasiForm(ctx, kode) {
   const r = state.alokasi.rows.find((x) => x.kode_kab === kode);
   if (!r) return;
   const cols = state.alokasi.kbliCols;
+  const idOf = (k) => `k-${k.replace(/[^A-Z0-9]/g, '_')}`;
   const kbliInputs = cols.map((k) => `<div>${field(`${k} · ${labelKbli(k, state.tahun)}`,
-    input(`k-${k.replace(/[^A-Z0-9]/g, '_')}`, { type: 'number', min: 0, value: r[k] }))}</div>`).join('');
+    input(idOf(k), { type: 'number', min: 0, value: r[k] }))}</div>`).join('');
   const m = openModal({
-    title: `Alokasi Sampel — ${r.nama_kab}`,
+    title: `Target Sampel per KBLI — ${r.nama_kab}`,
     bodyHtml: `
-      <div style="display:grid;grid-template-columns:1fr 1fr;gap:12px">
-        ${field('Target Sampel', input('a-target', { type: 'number', min: 0, value: r.target }), { required: true })}
-        ${field('Realisasi (opsional)', input('a-real', { type: 'number', min: 0, value: r.realisasi }))}
-      </div>
-      <div class="form-hint" style="margin:6px 0">Total alokasi KBLI harus sama dengan target (jika target &gt; 0).</div>
+      <div class="form-hint" style="margin-bottom:8px">Isi target per kategori KBLI. Realisasi dihitung otomatis dari Daftar Sampel Perusahaan dan tidak diisi di sini.</div>
       <div id="a-sum" class="form-hint" style="margin-bottom:8px"></div>
-      <div style="display:grid;grid-template-columns:1fr 1fr;gap:10px">${kbliInputs}</div>
-      ${field('Catatan', textarea('a-catatan', r.catatan || '', { rows: 2 }))}`,
+      <div style="display:grid;grid-template-columns:1fr 1fr;gap:10px">${kbliInputs}</div>`,
     footHtml: `<button class="btn btn-outline" data-close>Batal</button><button class="btn btn-primary" id="a-save">Simpan</button>`,
   });
   const sumEl = m.body.querySelector('#a-sum');
   const updateSum = () => {
-    const total = cols.reduce((s, k) => s + Number(m.body.querySelector(`#k-${k.replace(/[^A-Z0-9]/g, '_')}`).value || 0), 0);
-    const target = Number(m.body.querySelector('#a-target').value || 0);
-    sumEl.innerHTML = `Total KBLI: <b>${total}</b> / Target: <b>${target}</b> ${total === target || target === 0
-      ? '<span class="badge badge-success">Sesuai</span>' : '<span class="badge badge-danger">Belum sesuai</span>'}`;
+    const total = cols.reduce((s, k) => s + Number(m.body.querySelector(`#${idOf(k)}`).value || 0), 0);
+    sumEl.innerHTML = `Target kabupaten/kota (total KBLI): <b>${total}</b>`;
   };
   m.body.querySelectorAll('input').forEach((el) => el.addEventListener('input', updateSum));
   updateSum();
@@ -244,15 +262,15 @@ function openAlokasiForm(ctx, kode) {
   const btn = m.foot.querySelector('#a-save');
   btn.addEventListener('click', guardSubmit(btn, async () => {
     const kbliData = {};
-    cols.forEach((k) => { kbliData[k] = m.body.querySelector(`#k-${k.replace(/[^A-Z0-9]/g, '_')}`).value || 0; });
-    const v = readValues(m.body, ['a-target', 'a-real', 'a-catatan']);
+    cols.forEach((k) => { kbliData[k] = Number(m.body.querySelector(`#${idOf(k)}`).value || 0); });
+    const target = cols.reduce((s, k) => s + kbliData[k], 0);
     try {
       await api('/api/sksppi/sampel', { method: 'POST', body: {
         action: 'saveAlokasi', tahun: state.tahun, kode_kab: kode,
-        target: v['a-target'] || 0, realisasi: v['a-real'] || 0, catatan: v['a-catatan'], kbliData,
+        target, realisasi: r.realisasi, catatan: r.catatan || '', kbliData,
       } });
       m.close();
-      toast('Alokasi sampel disimpan.', 'success');
+      toast('Target sampel disimpan.', 'success');
       await load(ctx);
     } catch (e) { toast(e.message, 'error'); }
   }));
