@@ -833,15 +833,30 @@ table.table #an-data-table td.vmid, #an-data-table td.vmid { vertical-align: mid
 .table td.ctr, .table th.ctr, .table td.ctr .row-acts { text-align: center !important; vertical-align: middle; }
 .table td.ctr .row-acts { justify-content: center; }
 
-/* Alokasi Target per KBLI (SKSPPI): header bertingkat dan format Realisasi/Target */
-table.table.tbl-alokasi { width: 100%; }
-table.table.tbl-alokasi th { text-align: center; vertical-align: middle; white-space: normal; }
-table.table.tbl-alokasi th.kab-h { text-align: left; }
-table.table.tbl-alokasi th.grp-h { background: var(--zebra); color: var(--text); font-weight: 800; }
-table.table.tbl-alokasi th.sub-h { min-width: 96px; font-size: 11.5px; line-height: 1.25; }
-table.table.tbl-alokasi td { padding: 9px 8px; }
+/* Alokasi Target per KBLI (SKSPPI): desain mengacu referensi "Alokasi Target Sampel per KBLI"
+   (kicker, judul, keterangan, ringkasan, header bertingkat). Font dan warna mengikuti aplikasi. */
+.alo-head { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: flex-end; gap: 10px 24px; margin-bottom: 16px; }
+.alo-kicker { font-size: 11px; font-weight: 700; letter-spacing: .08em; text-transform: uppercase; color: var(--text-2); }
+.alo-title { font-size: 20px; font-weight: 800; letter-spacing: -.02em; line-height: 1.2; color: var(--text); margin-top: 6px; }
+.alo-lede { font-size: 13px; line-height: 1.5; color: var(--text-2); max-width: 460px; }
+.alo-spec { display: grid; grid-template-columns: repeat(4, 1fr); margin-bottom: 14px; border: 1px solid var(--border); border-radius: var(--radius); background: var(--zebra); overflow: hidden; }
+.alo-sp { padding: 12px 16px; position: relative; }
+.alo-sp + .alo-sp::before { content: ""; position: absolute; left: 0; top: 22%; bottom: 22%; width: 1px; background: var(--border); }
+.alo-sp-l { font-size: 11px; font-weight: 700; letter-spacing: .06em; text-transform: uppercase; color: var(--text-2); }
+.alo-sp-v { font-size: 20px; font-weight: 800; letter-spacing: -.01em; margin-top: 6px; font-variant-numeric: tabular-nums; color: var(--text); }
+.alo-sp-v.neg { color: var(--danger); }
+.alo-sp-v.pos { color: var(--primary-dark); }
+.alo-tk { display: block; font-size: 10px; font-weight: 700; letter-spacing: .08em; text-transform: uppercase; color: var(--text-2); }
+
+table.table.tbl-alokasi { width: 100%; border-collapse: separate; border-spacing: 0; }
+table.table.tbl-alokasi th { text-align: center; vertical-align: bottom; white-space: normal; background: var(--card-bg); }
+table.table.tbl-alokasi th.kab-h { text-align: left; vertical-align: bottom; padding-left: 14px; }
+table.table.tbl-alokasi th.grp-h { background: var(--zebra); color: var(--text-2); font-size: 11px; font-weight: 700; letter-spacing: .06em; text-transform: uppercase; vertical-align: middle; padding: 9px 8px; border-bottom: 1px solid var(--border); }
+table.table.tbl-alokasi th.sub-h { min-width: 96px; font-size: 11.5px; font-weight: 700; line-height: 1.25; color: var(--text); padding: 12px 6px; border-bottom: 1px solid var(--border-strong); }
+table.table.tbl-alokasi th.kab-h, table.table.tbl-alokasi td.kab-left { position: sticky; left: 0; z-index: 1; }
+table.table.tbl-alokasi td { padding: 10px 8px; border-bottom: 1px solid var(--border); }
 table.table.tbl-alokasi td.ctr { text-align: center; vertical-align: middle; }
-table.table.tbl-alokasi td.kab-left { text-align: left; vertical-align: middle; }
+table.table.tbl-alokasi td.kab-left { text-align: left; vertical-align: middle; padding-left: 14px; background: var(--card-bg); }
 table.table.tbl-alokasi tr.rt-total td { font-weight: 800; background: var(--zebra); }
 .rt { display: inline-block; min-width: 46px; padding: 3px 8px; border-radius: 8px; font-size: 12px; font-weight: 800; letter-spacing: -.01em; white-space: nowrap; font-variant-numeric: tabular-nums; }
 .rt.rt-ok { background: var(--success); color: #FFFFFF; }
@@ -875,3 +890,26 @@ table.table.tbl-alokasi tr.rt-total:hover td { background: color-mix(in srgb, va
 [data-theme="dark"] .rt-sw.rt-ok { background: #22C55E; }
 [data-theme="dark"] .rt-sw.rt-no { background: #F87171; }
 @media (max-width: 560px) { .rt-legend { flex-direction: column; gap: 6px; } }
+.alo-foot { justify-content: space-between; padding-top: 12px; margin-top: 12px; border-top: 1px solid var(--border); font-weight: 500; }
+
+/* Daftar kartu untuk layar kecil (HP): menggantikan tabel yang digulir */
+.alo-mlist { display: none; }
+.alo-m { border: 1px solid var(--border); border-radius: var(--radius); background: var(--card-bg); box-shadow: var(--shadow); padding: 12px 14px; margin-bottom: 10px; }
+.alo-m.alo-m-total { border-color: var(--primary); background: color-mix(in srgb, var(--primary) 9%, var(--card-bg)); }
+.alo-m-head { display: flex; align-items: center; justify-content: space-between; gap: 10px; }
+.alo-m-act { display: flex; align-items: center; gap: 8px; }
+.alo-m-name { font-weight: 700; color: var(--text); }
+.alo-m.alo-m-total .alo-m-name { color: var(--primary-dark); }
+.alo-m-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(124px, 1fr)); gap: 8px; margin-top: 12px; }
+.alo-m-cell { display: flex; align-items: center; justify-content: space-between; gap: 6px; padding: 6px 8px; border: 1px solid var(--border); border-radius: var(--radius-sm); }
+.alo-m-k { font-size: 12px; font-weight: 800; color: var(--text-2); }
+@media (max-width: 760px) {
+  .alo-tbl { display: none; }
+  .alo-mlist { display: block; }
+  .alo-head { flex-direction: column; align-items: stretch; }
+  .alo-spec { grid-template-columns: 1fr 1fr; }
+  .alo-sp + .alo-sp::before { display: none; }
+  .alo-sp:nth-child(even)::before { display: block; }
+  .alo-sp:nth-child(n+3) { border-top: 1px solid var(--border); }
+  .alo-sp-v { font-size: 18px; }
+}

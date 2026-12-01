@@ -61,9 +61,7 @@ export async function init(ctx) {
       <button class="btn btn-outline" id="s-refresh">${icon('refresh')}Refresh</button>
       <button class="btn btn-outline" id="s-xls-a">${icon('download')}Excel Alokasi</button>`)}
     <div class="card">
-      <div class="card-title">Alokasi Target Sampel per KBLI</div>
       <div id="s-alokasi"></div>
-      <div id="s-kpi" class="form-hint" style="margin-top:8px"></div>
     </div>
     <div class="card" style="margin-top:16px">
       <div class="card-title">Daftar Sampel Perusahaan</div>
@@ -152,12 +150,49 @@ function renderAlokasi(ctx) {
   const totRealAll = a.rows.reduce((s, r) => s + totalReal(r), 0);
   const totTargetAll = cols.reduce((s, k) => s + (a.kbliTotals[k] || 0), 0);
   const foot = `<tr class="rt-total">
-    <td class="kab-left"><span class="kab-n">Total Kalteng</span></td>
+    <td class="kab-left"><span class="alo-tk">Provinsi</span><span class="kab-n">Total Kalteng</span></td>
     ${cols.map((k) => `<td class="ctr">${rtChip(totRealKbli(k), a.kbliTotals[k] || 0)}</td>`).join('')}
     <td class="ctr">${rtChip(totRealAll, totTargetAll)}</td>
     <td class="ctr">-</td></tr>`;
 
-  ctx.content.querySelector('#s-alokasi').innerHTML = `<div class="table-wrap"><table class="table tbl-alokasi" id="s-alokasi-table">
+  // Ringkasan selisih per sel (hanya untuk tampilan; rumus tidak berubah)
+  let kurang = 0;
+  let lebih = 0;
+  a.rows.forEach((r) => cols.forEach((k) => {
+    const d = realKbli(r, k) - (r[k] || 0);
+    if (d < 0) kurang -= d; else lebih += d;
+  }));
+  const spItem = (label, val, cls = '') => `<div class="alo-sp">
+    <div class="alo-sp-l">${label}</div><div class="alo-sp-v ${cls}">${val}</div></div>`;
+
+  // Tampilan daftar untuk layar kecil (HP): satu kartu per kabupaten/kota
+  const mChips = (r) => cols.map((k) => `<div class="alo-m-cell" title="${escapeHtml(labelKbli(k, state.tahun))}">
+      <span class="alo-m-k">${escapeHtml(k)}</span>${rtChip(realKbli(r, k), r[k])}</div>`).join('');
+  const mobile = a.rows.map((r) => `<div class="alo-m">
+      <div class="alo-m-head"><div><div class="alo-m-name">${escapeHtml(r.nama_kab)}</div></div>
+        <div class="alo-m-act">${rtChip(totalReal(r), r._totalKBLI)}
+        ${rowActions([{ act: 'edit', label: 'Edit', icon: 'edit', cls: 'btn-act btn-act-edit' }], r.kode_kab)}</div></div>
+      <div class="alo-m-grid">${mChips(r)}</div></div>`).join('');
+  const mobileTotal = `<div class="alo-m alo-m-total">
+      <div class="alo-m-head"><div><span class="alo-tk">Provinsi</span><div class="alo-m-name">Total Kalteng</div></div>
+        ${rtChip(totRealAll, totTargetAll)}</div>
+      <div class="alo-m-grid">${cols.map((k) => `<div class="alo-m-cell"><span class="alo-m-k">${escapeHtml(k)}</span>${rtChip(totRealKbli(k), a.kbliTotals[k] || 0)}</div>`).join('')}</div></div>`;
+
+  ctx.content.querySelector('#s-alokasi').innerHTML = `
+    <div class="alo-head">
+      <div>
+        <div class="alo-kicker">Kalimantan Tengah · ${a.rows.length} kab/kota · ${cols.length} KBLI</div>
+        <h2 class="alo-title">Alokasi Target Sampel per KBLI</h2>
+      </div>
+      <p class="alo-lede">Setiap sel menampilkan realisasi / target. Realisasi dihitung otomatis dari Daftar Sampel Perusahaan.</p>
+    </div>
+    <div class="alo-spec" aria-label="Ringkasan">
+      ${spItem('Target provinsi', a.totalTarget)}
+      ${spItem('Realisasi', a.totalRealisasi)}
+      ${spItem('Masih kurang', kurang, kurang ? 'neg' : '')}
+      ${spItem('Lebih', lebih, lebih ? 'pos' : '')}
+    </div>
+    <div class="table-wrap alo-tbl"><table class="table tbl-alokasi" id="s-alokasi-table">
     <thead>
       <tr>
         <th rowspan="2" class="kab-h">Kabupaten/Kota</th>
@@ -170,13 +205,12 @@ function renderAlokasi(ctx) {
       </tr>
     </thead>
     <tbody>${body}${foot}</tbody></table></div>
-    <div class="rt-legend" role="note" aria-label="Keterangan warna">
+    <div class="alo-mlist">${mobile}${mobileTotal}</div>
+    <div class="rt-legend alo-foot" role="note" aria-label="Keterangan warna">
       <span><i class="rt-sw rt-ok" aria-hidden="true"></i>Hijau – Target Tercapai (realisasi = target)</span>
       <span><i class="rt-sw rt-no" aria-hidden="true"></i>Merah – Belum Mencapai Target (realisasi &lt; target)</span>
       <span><i class="rt-sw rt-mid" aria-hidden="true"></i>Kuning – Melebihi Target (realisasi &gt; target)</span>
     </div>`;
-  ctx.content.querySelector('#s-kpi').textContent =
-    `Target provinsi: ${a.totalTarget} · Realisasi (dari Daftar Sampel): ${a.totalRealisasi}`;
 }
 
 function renderDaftar(ctx) {
