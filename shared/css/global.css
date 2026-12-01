@@ -849,3 +849,18 @@ table.table.tbl-alokasi tr.rt-total td { font-weight: 800; background: var(--zeb
 .rt.rt-mid { background: #FACC15; color: #1F2937; }
 [data-theme="dark"] .rt.rt-ok { background: #22C55E; color: #052E16; }
 [data-theme="dark"] .rt.rt-no { background: #F87171; color: #3B0A0A; }
+
+/* Baris Total Kalteng (grand total): latar khusus, teks tegas, garis atas tebal (tampilan saja) */
+table.table.tbl-alokasi tr.rt-total td {
+  background: color-mix(in srgb, var(--primary) 9%, var(--card-bg));
+  font-weight: 800;
+  border-top: 2px solid var(--primary);
+  border-bottom: 0;
+  padding-top: 12px; padding-bottom: 12px;
+}
+table.table.tbl-alokasi tr.rt-total td:first-child { color: var(--primary-dark); font-size: 14px; letter-spacing: -.01em; }
+table.table.tbl-alokasi tr.rt-total td .rt { font-size: 12.5px; box-shadow: 0 0 0 1px color-mix(in srgb, var(--text) 10%, transparent); }
+table.table.tbl-alokasi tr.rt-total:hover td { background: color-mix(in srgb, var(--primary) 9%, var(--card-bg)); }
+[data-theme="dark"] table.table.tbl-alokasi tr.rt-total td { border-top-color: #60A5FA; color: var(--text); }
+[data-theme="dark"] table.table.tbl-alokasi tr.rt-total td:first-child { color: #BFDBFE; }
+@media (max-width: 560px) { table.table.tbl-alokasi tr.rt-total td:first-child { font-size: 13px; } }
